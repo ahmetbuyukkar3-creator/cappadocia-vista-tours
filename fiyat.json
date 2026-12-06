@@ -2,11 +2,10 @@
  "kaynak": "https://travel-cappadocia.com/llms-full.txt",
  "kaynak_para": "EUR",
  "para": "EUR",
- "guncel": 0,
+ "guncel": 1796558414,
  "h": {
   "balon": {
-   "k": "t26",
-   "den": 1,
+   "f": 60,
    "b": "kisi"
   },
   "soganli": {
@@ -35,11 +34,11 @@
   },
   "safari": {
    "k": "t40",
-   "b": "kisi"
+   "b": "arac"
   },
   "atv": {
    "k": "t45",
-   "b": "kisi"
+   "b": "arac"
   },
   "at": {
    "k": "t46",
@@ -51,7 +50,7 @@
   },
   "klasik": {
    "k": "t36",
-   "b": "kisi"
+   "b": "arac"
   },
   "gece": {
    "k": "t47",
@@ -85,10 +84,6 @@
    "k": "t51",
    "den": 1,
    "b": "kisi"
-  },
-  "istanbul": {
-   "k": "t49",
-   "b": "arac"
   }
  }
 }

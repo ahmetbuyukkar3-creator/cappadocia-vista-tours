@@ -189,8 +189,28 @@ dene('serit', function () {
     s.addEventListener('scroll', function () { if (!bekle) { bekle = true; setTimeout(bak, 80); } }, { passive: true });
     window.addEventListener('resize', bak);
     bak();
+    kendiKay(s, oklar);
   });
 });
+/* data-oto olan şerit (giriş altındaki tur şeridi) kendi kendine sağa kayar: fare üstündeyken, elle kaydırılınca ve ekranda
+   değilken bekler; sona gelince başa döner. "Hareketi azalt" ayarında hiç kaymaz. */
+function kendiKay(s, oklar) {
+  if (!s.hasAttribute('data-oto') || az || !s.scrollTo) return;
+  var bekleme = Date.now() + 2500, gorunur = !('IntersectionObserver' in window);
+  function ara() { bekleme = Date.now() + 7000; }
+  ['pointerdown', 'touchstart', 'wheel', 'keydown', 'focusin'].forEach(function (o) { s.addEventListener(o, ara, { passive: true }); });
+  s.addEventListener('mouseenter', function () { bekleme = Infinity; });
+  s.addEventListener('mouseleave', function () { bekleme = Date.now() + 1500; });
+  oklar.forEach(function (o) { o.addEventListener('click', ara); });
+  if (!gorunur) new IntersectionObserver(function (k) { gorunur = k[0].isIntersecting; }, { threshold: 0.6 }).observe(s);
+  setInterval(function () {
+    if (!gorunur || document.hidden || Date.now() < bekleme) return;
+    var kart = s.firstElementChild;
+    if (!kart || s.scrollWidth <= s.clientWidth + 4) return;
+    var adim = kart.getBoundingClientRect().width + (parseFloat(getComputedStyle(s).columnGap) || 0);
+    s.scrollTo({ left: s.scrollLeft > s.scrollWidth - s.clientWidth - 4 ? 0 : s.scrollLeft + adim, behavior: 'smooth' });
+  }, 2800);
+}
 
 /* ---------- tur ızgarası: kategori süzgeci ---------- */
 var turSuz = null;
@@ -221,6 +241,19 @@ dene('turlar', function () {
   // üst menü, kategori şeridi ve alt menüdeki kategori bağlantıları: aynı sayfadaysa süzer, sonra bölüme iner
   hepsi('a[data-grup][href^="#"]').forEach(function (a) { a.addEventListener('click', function () {
     turSuz(a.getAttribute('data-grup'));
+  }); });
+  // giriş altındaki tur şeridi: kutuya basınca süzgeç "tümü"ne döner (kart gizli kalmasın), sayfa o turun kartına iner
+  // (inişi bağlantının kendisi yapar: #tur-<kod>), kart kısa süre işaretlenir
+  var isaretSure = 0;
+  hepsi('a[data-git]').forEach(function (a) { a.addEventListener('click', function () {
+    var kod = a.getAttribute('data-git'), kart = el('tur-' + kod);
+    if (!kart) return;
+    turSuz('hepsi', true);
+    kartlar.forEach(function (k) { k.classList.remove('isaret'); });
+    kart.classList.add('gir'); kart.classList.add('isaret');
+    clearTimeout(isaretSure);
+    isaretSure = setTimeout(function () { kart.classList.remove('isaret'); }, 3600);
+    dataLayer.push({ event: 'serit_tur', dil: DIL, yer: kod });
   }); });
   // tur sayfasından gelen: ?g=macera
   var gelen = /[?&]g=([a-z0-9]{2,12})/.exec(location.search);

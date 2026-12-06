@@ -1,8 +1,11 @@
 /* Fiyatlar · Cappadocia Vista Tours (27 Kas 2026)
    Sayfaya fiyat GÖMÜLMEZ; fiyat yerleri ([data-fiyat="hizmet"]) boş ve gizli gelir, bu betik doldurur. Böylece eski bir
    rakam hiçbir zaman görünmez: rakam o an okunamıyorsa fiyat yeri gizli kalır (yanlış fiyat göstermektense hiç göstermeyiz).
-   İki şey okur:
-     1) sitenin kökündeki fiyat.json: hangi hizmetin fiyatı nereden gelir (panel yazar: ../vista_fiyat.py → site_verisi)
+   Üç şey okur:
+     0) VISTA paneli (28 Kas 2026): sayfadaki VISTA kodunun bağlandığı sunucudan /api/vista/fiyat/site. Fiyat ayarının EN GÜNCEL
+        hali oradadır (Hüseyin Bey panelden ya da VISTA'ya söyleyerek değiştirir). Panel 2,5 saniyede cevap vermezse (uyuyor
+        ya da kapalı) aşağıdaki dosya kullanılır; panel sonra cevap verirse fiyatlar düzeltilir.
+     1) sitenin kökündeki fiyat.json: son yayındaki kopya; hangi hizmetin fiyatı nereden gelir (panel yazar: ../vista_fiyat.py → site_verisi)
           {"k": "t26"}  → kardeş sitedeki (travel-cappadocia.com) o ürünün fiyatı, o an oradan okunur
           {"f": 60}     → Hüseyin Bey'in panelden yazdığı rakam
           listede yoksa → o hizmette fiyat görünmez
@@ -73,7 +76,8 @@ try {
     } catch (e) {}
     return null;
   }
-  function liste(A) {
+  var sonAyar = '';      // ekrana yazılan ayarın imzası: aynı ayar ikinci kez yazılmaz, eskiyen ayarın geç gelen listesi yazılmaz
+  function liste(A, imza) {
     var u = bellekten();
     if (u) return uygula(A, u);
     if (!/^https:\/\//.test(A.kaynak || '')) return;
@@ -83,20 +87,44 @@ try {
         var urun = cozumle(metin);
         if (fiyatli(urun) < EN_AZ_URUN) return;             // liste beklenen biçimde değil: fiyat gösterilmez
         try { sessionStorage.setItem(BELLEK, JSON.stringify({ t: Date.now(), u: urun })); } catch (e) {}
-        uygula(A, urun);
+        if (imza === sonAyar) uygula(A, urun);
       }, function () {});
   }
+  function sifirla() { for (var k = 0; k < yerler.length; k++) { yerler[k].textContent = ''; yerler[k].setAttribute('hidden', ''); } }
+  function basla(A) {
+    var kod, uzak = false, imza;
+    if (!A || !A.h || typeof A.h !== 'object') return;
+    try {
+      imza = JSON.stringify([A.para, A.kaynak, A.h]);
+      if (imza === sonAyar) return;
+      if (sonAyar) sifirla();                               // ayar değişti (panel sonradan cevap verdi): önce eski rakamlar silinir
+      sonAyar = imza;
+      uygula(A, null);
+      for (kod in A.h) if (A.h.hasOwnProperty(kod) && A.h[kod] && A.h[kod].k && !gecerli(A.h[kod].f)) uzak = true;
+      if (uzak) liste(A, imza);
+    } catch (e) {}
+  }
+  function oku(adres, bellek) {
+    return fetch(adres, { credentials: 'omit', cache: bellek })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { return d; }, function () { return null; });
+  }
+  // Panelin adresi: sayfadaki VISTA kodunun (js/vista.js) bağlandığı sunucu; bu bilgisayarda açılan sayfada yereldeki panel
+  function panelAdres() {
+    try {
+      var v = document.querySelector('script[data-uc],script[data-yerel]'), yerelde = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+      var t = v ? ((yerelde && v.getAttribute('data-yerel')) || v.getAttribute('data-uc') || '') : '';
+      return /^https?:\/\//.test(t) ? t.replace(/\/+$/, '') : '';
+    } catch (e) { return ''; }
+  }
 
-  fetch(kok + 'fiyat.json', { credentials: 'omit', cache: 'no-cache' })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (A) {
-      var kod, uzak = false;
-      if (!A || !A.h || typeof A.h !== 'object') return;
-      try {
-        uygula(A, null);
-        for (kod in A.h) if (A.h.hasOwnProperty(kod) && A.h[kod] && A.h[kod].k && !gecerli(A.h[kod].f)) uzak = true;
-        if (uzak) liste(A);
-      } catch (e) {}
-    }, function () {});
+  var dosya = oku(kok + 'fiyat.json', 'no-cache'), panel = panelAdres(), karar = false, sure;
+  if (!panel) { dosya.then(basla); return; }
+  sure = setTimeout(function () { if (!karar) { karar = true; dosya.then(basla); } }, 2500);
+  oku(panel + '/api/vista/fiyat/site', 'no-store').then(function (A) {
+    clearTimeout(sure);
+    if (A && A.h && typeof A.h === 'object') { karar = true; basla(A); }
+    else if (!karar) { karar = true; dosya.then(basla); }
+  });
 } catch (e) {}
 })();

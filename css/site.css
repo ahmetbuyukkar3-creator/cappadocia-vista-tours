@@ -1,11 +1,11 @@
 /* Cappadocia Vista Tours · site v4 (27 Kas 2026)
    Açık, sıcak zemin; koyu mürekkep yazı; kiremit vurgu. Hareket yalnız giriş videosu alanında.
-   Sıra: temel · düğmeler · üst çubuk · giriş · bölüm başlıkları · kategori şeridi · tur ızgarası · süreç · galeri ·
+   Sıra: temel · düğmeler · üst çubuk · giriş · bölüm başlıkları · tur şeridi · tur ızgarası · süreç · galeri ·
    biz · otel · sss · iletişim · alt bölüm · sabit WhatsApp · büyütme · tur sayfası · dar ekran */
 :root{
   --zemin:#fbf8f3; --kagit:#fff; --krem:#f3ece1; --murekkep:#1d1a17; --soluk:#6c635a; --cizgi:#e6ddd0;
   --vurgu:#c8491f; --vurgu-k:#a53a16; --gece:#1f3a4d; --wa:#16944c; --wa-k:#0f7a3d;
-  --kenar:clamp(16px,4vw,44px); --genis:1480px; --genis-giris:1840px; --yuv:18px; --ust-boy:68px;
+  --kenar:clamp(16px,4vw,44px); --genis:1480px; --genis-giris:none; --yuv:18px; --ust-boy:68px;
   --golge:0 22px 44px -26px rgba(29,26,23,.38);
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -82,8 +82,10 @@ h1,h2,h3{font-weight:700;line-height:1.08;letter-spacing:-.02em}
 .cekmece .dil a{font-weight:500;letter-spacing:0;font-size:13px}
 
 /* ---------- giriş: yalnız bu alan hareket eder ---------- */
-.giris{max-width:var(--genis-giris);margin:0 auto;padding:6px var(--kenar) 0}
-.g-cerceve{position:relative;height:clamp(440px,78vh,900px);border-radius:28px;overflow:hidden;background:#3b2f27 url(../video/giris.webp) center/cover no-repeat;color:#fff;isolation:isolate}
+/* 28 Kas 2026 (Ahmet: "sağ ve solda boşlukları istemiyorum"): video ekranın bir kenarından öbürüne, köşesiz */
+.giris{margin:0;padding:0}
+/* yükseklik: altındaki tur şeridi ilk ekranda görünsün diye ekran boyundan üst çubuk + şerit kadar eksik */
+.g-cerceve{position:relative;height:clamp(440px,calc(100vh - var(--ust-boy) - 200px),900px);overflow:hidden;background:#3b2f27 url(../video/giris.webp) center/cover no-repeat;color:#fff;isolation:isolate}
 .g-cerceve video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .g-perde{position:absolute;inset:0;background:linear-gradient(to top,rgba(20,15,11,.82) 0%,rgba(20,15,11,.42) 36%,rgba(20,15,11,0) 66%),linear-gradient(to right,rgba(20,15,11,.36),rgba(20,15,11,0) 58%)}
 .g-ic{position:absolute;left:clamp(20px,4vw,56px);right:clamp(20px,4vw,56px);bottom:104px;display:flex;align-items:flex-end;justify-content:space-between;gap:28px}
@@ -110,7 +112,7 @@ h1,h2,h3{font-weight:700;line-height:1.08;letter-spacing:-.02em}
 .g-sekme span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .g-sekme i{grid-column:1/-1;grid-row:1;display:block;height:3px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden;margin-bottom:10px}
 .g-sekme u{display:block;height:100%;width:0;background:#fff;border-radius:3px}
-.rozet{display:grid;grid-template-columns:repeat(3,1fr);margin-top:8px}
+.rozet{display:grid;grid-template-columns:repeat(3,1fr);max-width:var(--genis);margin:clamp(10px,1.4vw,18px) auto 0;padding:0 var(--kenar)}
 .rozet li{padding:22px 26px 6px 0;display:flex;flex-direction:column;gap:3px}
 .rozet li+li{padding-left:26px;border-left:1px solid var(--cizgi)}
 .rozet b{font-size:15px}
@@ -134,15 +136,18 @@ h1,h2,h3{font-weight:700;line-height:1.08;letter-spacing:-.02em}
 .serit::-webkit-scrollbar{display:none}
 .serit>*{scroll-snap-align:start}
 
-/* ---------- kategori şeridi ---------- */
-.kategori{padding-top:clamp(28px,3.4vw,48px)}
-.kat-kart{position:relative;display:block;aspect-ratio:4/5;border-radius:var(--yuv);overflow:hidden;color:#fff;background:#3b2f27}
-.kat-kart img{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
-.kat-kart:hover img{transform:scale(1.06)}
-.kat-kart::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(20,15,11,.78),rgba(20,15,11,0) 55%)}
-.kat-kart span{position:absolute;left:18px;right:18px;bottom:16px;z-index:1;display:flex;flex-direction:column;gap:2px}
-.kat-kart b{font-size:clamp(17px,1.6vw,22px);line-height:1.15;letter-spacing:-.01em}
-.kat-kart small{font-size:13px;opacity:.86}
+/* ---------- tur şeridi: giriş videosunun altında, her tura küçük bir kutu (basınca aşağıdaki kartına iner) ---------- */
+.tur-serit{max-width:var(--genis-giris);margin:0 auto;padding:clamp(16px,2vw,26px) var(--kenar) 0}
+.ts-bas{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:8px;min-height:38px}
+.ts-bas .ust{font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--vurgu)}
+.ts-bas .ok{width:38px;height:38px;font-size:15px}
+.serit.ts-serit{grid-auto-columns:clamp(176px,15.2vw,292px);gap:12px}
+.ts-kart{position:relative;display:block;aspect-ratio:73/30;border-radius:12px;overflow:hidden;color:#fff;background:#3b2f27}
+.ts-kart img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.ts-kart:hover img{transform:scale(1.07)}
+.ts-kart::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(20,15,11,.82),rgba(20,15,11,.06) 64%)}
+.ts-kart b{position:absolute;left:12px;right:12px;bottom:9px;z-index:1;font-size:clamp(12.5px,1vw,14.5px);font-weight:700;line-height:1.2;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ---------- süzgeç çipleri ---------- */
 .suz{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
@@ -157,6 +162,8 @@ h1,h2,h3{font-weight:700;line-height:1.08;letter-spacing:-.02em}
 .tk{display:flex;flex-direction:column;background:var(--kagit);border:1px solid var(--cizgi);border-radius:var(--yuv);overflow:hidden;transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s,border-color .3s,opacity .6s ease}
 .tk:hover{transform:translateY(-4px);box-shadow:var(--golge);border-color:#d6cab9}
 .js .tk[data-gir].gir:hover{transform:translateY(-4px)}
+.tk{scroll-margin-top:calc(var(--ust-boy) + 78px)}          /* şeritten inince kart, yapışık süzgeç satırının altında kalmasın */
+.tk.isaret{border-color:var(--vurgu);box-shadow:0 0 0 3px rgba(200,73,31,.3),var(--golge)}
 .tk-foto{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;background:var(--krem)}
 .tk-foto img{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
 .tk:hover .tk-foto img{transform:scale(1.05)}
@@ -438,7 +445,7 @@ h1,h2,h3{font-weight:700;line-height:1.08;letter-spacing:-.02em}
   .ust-sag{gap:6px}
   .dil-sec>button{padding:0 8px;gap:5px}
   .dil-sec>button svg{display:none}
-  .g-cerceve{height:clamp(480px,74vh,640px);border-radius:22px}
+  .g-cerceve{height:clamp(480px,74vh,640px)}
   .g-ic{left:18px;right:18px;bottom:74px;gap:16px}
   .g-h{font-size:clamp(34px,10.4vw,50px);margin:12px 0 8px}
   .g-eylem{width:100%;flex-direction:column}
@@ -451,7 +458,9 @@ h1,h2,h3{font-weight:700;line-height:1.08;letter-spacing:-.02em}
   .rozet{grid-template-columns:1fr}
   .rozet li{padding:14px 0}
   .rozet li+li{padding-left:0;border-left:0;border-top:1px solid var(--cizgi)}
-  .bas.yan .oklar{display:none}
+  .bas.yan .oklar,.ts-bas .oklar{display:none}
+  .ts-bas{min-height:0}
+  .serit.ts-serit{grid-auto-columns:clamp(148px,41vw,200px);gap:10px}
   .serit{grid-auto-columns:calc((100% - 12px)/2.15);gap:12px}
   .tp-kartlar.serit{grid-auto-columns:calc((100% - 12px)/1.6)}
   .suz{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--kenar)*-1) 16px;padding:0 var(--kenar)}
