@@ -25,7 +25,7 @@
 <link rel="icon" href="../../img/ikon.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="../../img/tur-sema.webp" imagesrcset="../../img/tur-sema-k.webp 900w, ../../img/tur-sema.webp 1600w" imagesizes="(max-width: 900px) 100vw, 60vw">
 <link rel="stylesheet" href="../../font/montserrat.css">
-<link rel="stylesheet" href="../../css/site.css?s=12061720">
+<link rel="stylesheet" href="../../css/site.css?s=12082333">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TouristTrip", "name": "Semazen Töreni", "description": "Kervansarayda semazen töreni: otelden alış ve bırakış, sema'nın anlamını anlatan İngilizce rehber. Yaklaşık bir saat. WhatsApp'tan yazın.", "url": "https://cappadociavista.com/tr/semazen-toreni/", "image": "https://cappadociavista.com/img/tur-sema.webp", "touristType": "Leisure", "provider": {"@type": "TravelAgency", "name": "Cappadocia Vista Tours", "url": "https://cappadociavista.com/tr/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cappadocia Vista Tours", "item": "https://cappadociavista.com/tr/"}, {"@type": "ListItem", "position": 2, "name": "Semazen Töreni", "item": "https://cappadociavista.com/tr/semazen-toreni/"}]}]</script>
 <script>document.documentElement.className = 'js';</script>
 </head>
@@ -121,26 +121,48 @@
         <h3>İki mekân</h3>
         <p>Tören iki yerde izlenebilir: Sarıhan Kervansarayı ve mağara salon Derviş Evi. İkisi de tarihi yapılardır. Kervansaray, ticaretin canlı olduğu Selçuklu döneminden kalmadır.</p>
         <h3>Semazen Töreni için nasıl yer ayırtılır?</h3>
-        <p>Tarihinizi ve kaç kişi olduğunuzu WhatsApp'tan yazın. Uygunluğa bakıp saati ve alış yerini yazılı olarak teyit ederiz. Otel bilginizi iletmeniz yeterli, gerisini biz düzenleriz. Yoğun aylarda yerler erken dolar, geliş tarihiniz belli olunca yazmanızı öneririz.</p>
-        <a class="dugme wa tp-uzun-wa" href="https://wa.me/905315683638?text=Merhaba%2C%20Semazen%20T%C3%B6reni%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum.%20%5BTR%5D" target="_blank" rel="noopener" data-olay="tur-hakkinda"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 1.8a8.2 8.2 0 1 1-4.2 15.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 0 1 12 3.8ZM8.5 7.3c-.2 0-.5 0-.7.3-.3.3-1 1-1 2.3s1 2.7 1.2 2.9c.1.2 2 3.2 5 4.3 2.4.9 2.9.7 3.4.7.5-.1 1.7-.7 1.9-1.3.2-.7.2-1.2.2-1.3-.1-.2-.3-.2-.6-.4l-2-.9c-.3-.1-.5-.2-.7.1l-.9 1.1c-.2.2-.3.2-.6.1-.3-.2-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.5-.5.3-.5v-.5L9.1 7.8c-.2-.5-.4-.5-.6-.5Z"/></svg><span>WhatsApp'tan sorun</span></a>
+        <p>Bu sayfadaki rezervasyon kutusuna tarihinizi, kaç kişi olduğunuzu, adınızı, WhatsApp numaranızı ve otelinizi yazın. Talebiniz doğrudan bize gelir; alış saatinizi ve onayınızı WhatsApp'tan yazarız. Otel bilginiz yeterli, gerisini biz düzenleriz. Yoğun aylarda yerler erken dolar, geliş tarihiniz belli olunca rezervasyon yapmanızı öneririz.</p>
+        <a class="dugme rz-dugme tp-uzun-wa" href="#rez" data-rez-git>Rezervasyon yap <i>&rarr;</i></a>
       </section>
 
     </article>
 
     <aside class="tp-sag">
       <div class="tp-kutu tp-rez" id="rez">
-        <h2>Tarihinizi yazın, biz dönelim</h2>
+        <h2>Rezervasyon yapın</h2>
         <div class="tp-fiyat fy" data-fiyat="sema" hidden></div>
         <ul class="tp-bilgi"></ul>
         <form class="tp-mini" id="mini" data-ad="Semazen Töreni" data-kod="sema" novalidate>
-          <label class="alan"><span>Geliş tarihi</span><input type="date" name="tarih"></label>
-          <div class="alan"><span id="miniKisi">Kişi sayısı</span>
-            <div class="sayac"><button type="button" data-d="-1" aria-label="-">&minus;</button><input type="number" name="kisi" value="2" min="1" max="60" inputmode="numeric" aria-labelledby="miniKisi"><button type="button" data-d="1" aria-label="+">+</button></div>
+          <div class="rz-adim" data-adim="1">
+            <label class="alan rz-tam"><span>Tarih</span><input type="date" name="tarih" required></label>
+            <div class="alan"><span id="miniY">Yetişkin</span>
+              <div class="sayac"><button type="button" data-d="-1" aria-label="-">&minus;</button><input type="number" name="yetiskin" value="2" min="1" max="60" inputmode="numeric" aria-labelledby="miniY"><button type="button" data-d="1" aria-label="+">+</button></div>
+            </div>
+            <div class="alan"><span id="miniC">Çocuk</span>
+              <div class="sayac"><button type="button" data-d="-1" aria-label="-">&minus;</button><input type="number" name="cocuk" value="0" min="0" max="30" inputmode="numeric" aria-labelledby="miniC"><button type="button" data-d="1" aria-label="+">+</button></div>
+            </div>
+            <button class="dugme rz-dugme buyuk genis" type="button" data-ileri>Rezervasyon yap <i>&rarr;</i></button>
           </div>
-          <button class="dugme wa buyuk genis" type="submit"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 1.8a8.2 8.2 0 1 1-4.2 15.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 0 1 12 3.8ZM8.5 7.3c-.2 0-.5 0-.7.3-.3.3-1 1-1 2.3s1 2.7 1.2 2.9c.1.2 2 3.2 5 4.3 2.4.9 2.9.7 3.4.7.5-.1 1.7-.7 1.9-1.3.2-.7.2-1.2.2-1.3-.1-.2-.3-.2-.6-.4l-2-.9c-.3-.1-.5-.2-.7.1l-.9 1.1c-.2.2-.3.2-.6.1-.3-.2-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.5-.5.3-.5v-.5L9.1 7.8c-.2-.5-.4-.5-.6-.5Z"/></svg><span>WhatsApp'tan sorun</span></button>
+          <div class="rz-adim" data-adim="2" hidden>
+            <div class="rz-ozet rz-tam"><span data-ozet></span><button type="button" class="rz-degis" data-geri>Değiştir</button></div>
+            <label class="alan rz-tam"><span>Ad soyad</span><input name="ad" autocomplete="name" maxlength="80" required></label>
+            <label class="alan rz-tam"><span>WhatsApp numaranız</span><input type="tel" name="tel" autocomplete="tel" inputmode="tel" maxlength="24" placeholder="0532 123 45 67" required></label>
+            <label class="alan rz-tam"><span>Otel (alış için)</span><input name="otel" autocomplete="off" maxlength="120" placeholder="Otel adı, oda no" required></label>
+            <label class="alan rz-tam"><span>E-posta (isteğe bağlı)</span><input type="email" name="eposta" autocomplete="email" maxlength="120"></label>
+            <label class="alan rz-tam"><span>Notunuz (isteğe bağlı)</span><textarea name="not" rows="2" maxlength="400"></textarea></label>
+            <label class="rz-tuzak" aria-hidden="true">Website<input name="h" tabindex="-1" autocomplete="off"></label>
+            <button class="dugme rz-dugme buyuk genis" type="submit" data-gonder>Rezervasyonu gönder</button>
+            <p class="rz-kvkk rz-tam">Bilgileriniz yalnız bu rezervasyon için kullanılır. <a href="../../tr/gizlilik/">Gizlilik</a></p>
+          </div>
+          <div class="rz-hata rz-tam" role="alert" hidden></div>
         </form>
-        <p class="tp-rez-not">Fiyat ve uygun tarihler için bize yazın. Düğme WhatsApp'ı açar, mesajınız hazır gelir. Talebiniz aynı anda ekibimize de ulaşır.</p>
-        <a class="tp-form" href="../?tur=sema#iletisim">Talep formu <i>&rarr;</i></a>
+        <div class="rz-tamam" id="rezTamam" tabindex="-1" hidden>
+          <span class="rz-tik" aria-hidden="true"></span>
+          <h3>Talebiniz alındı</h3>
+          <p data-tamam></p>
+        </div>
+        <p class="tp-rez-not">Şimdi ödeme alınmaz. Onayınız ve alış saatiniz WhatsApp'tan gelir.</p>
+        <a class="tp-form wa-bag" href="https://wa.me/905315683638?text=Merhaba%2C%20Semazen%20T%C3%B6reni%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum.%20%5BTR%5D" target="_blank" rel="noopener" data-olay="rez-sor">Sorunuz mu var? WhatsApp'tan yazın <i>&rarr;</i></a>
       </div>
       <div class="tp-neden" data-gir>
         <h2>Neden Cappadocia Vista Tours?</h2>
@@ -213,10 +235,10 @@
   <button class="b-ok b-ileri" id="bIleri" type="button" aria-label="Sonraki">&rarr;</button>
 </div>
 
-<script id="veri" type="application/json">{"dil": "tr", "wa_no": "905315683638", "etiket": "[TR]", "tur_wa": "Merhaba, {v} hakkında bilgi almak istiyorum. [TR]", "ayrac": ", ", "m_selam": "Merhaba, ben {v}.", "m_adsiz": "Merhaba.", "m_tarih": "Tarih: {v}", "m_kisi": "Kişi sayısı: {v}", "m_turlar": "İlgilendiğim turlar: {v}", "kat": {"balon": "Balon", "atv": "ATV", "safari": "Jeep Safari", "at": "At Turu", "gece": "Türk Gecesi"}, "form_uc": "", "tb": {"dk": "{v} dk", "sa": "{v} saat", "ya": " ya da ", "kisi": "En fazla {v} kişi", "fiyat": "{v} {s}", "den": "{f}'dan başlayan", "ond": ",", "b_kisi": "kişi başı", "b_arac": "araç başı", "ad_saat": "Saat", "ad_sure": "Süre", "ad_kisi": "Grup", "ad_fiyat": "Fiyat"}}</script>
-<script src="../../js/site.js?s=12061720"></script>
-<script src="../../js/fiyat.js?s=12061720" defer></script>
-<script src="../../js/vista.js?s=12061720" data-uc="https://panel.cappadociavista.com" data-yerel="http://localhost:8798" defer></script>
-<script src="../../js/cerez.js?s=12061720" data-ga="G-72TVFTWES3" data-dil="tr" data-metin="{&quot;tr&quot;: {&quot;ad&quot;: &quot;Çerez tercihi&quot;, &quot;metin&quot;: &quot;Siteyi kaç kişinin gezdiğini görmek için Google Analytics çerezi kullanmak istiyoruz. İzin vermezseniz site aynı şekilde çalışır.&quot;, &quot;evet&quot;: &quot;İzin ver&quot;, &quot;hayir&quot;: &quot;İstemiyorum&quot;, &quot;bag&quot;: &quot;../../tr/gizlilik/&quot;, &quot;bag_ad&quot;: &quot;Gizlilik&quot;}}" defer></script>
+<script id="veri" type="application/json">{"dil": "tr", "wa_no": "905315683638", "etiket": "[TR]", "tur_wa": "Merhaba, {v} hakkında bilgi almak istiyorum. [TR]", "ayrac": ", ", "m_selam": "Merhaba, ben {v}.", "m_adsiz": "Merhaba.", "m_tarih": "Tarih: {v}", "m_kisi": "Kişi sayısı: {v}", "m_turlar": "İlgilendiğim turlar: {v}", "kat": {"balon": "Balon", "atv": "ATV", "safari": "Jeep Safari", "at": "At Turu", "gece": "Türk Gecesi"}, "form_uc": "", "tb": {"dk": "{v} dk", "sa": "{v} saat", "ya": " ya da ", "kisi": "En fazla {v} kişi", "fiyat": "{v} {s}", "den": "{f}'dan başlayan", "ond": ",", "b_kisi": "kişi başı", "b_arac": "araç başı", "ad_saat": "Saat", "ad_sure": "Süre", "ad_kisi": "Grup", "ad_fiyat": "Fiyat"}, "rez": {"oz_y1": "1 yetişkin", "oz_y": "{v} yetişkin", "oz_c1": "1 çocuk", "oz_c": "{v} çocuk", "gidiyor": "Gönderiliyor…", "gonder": "Rezervasyonu gönder", "tamam_p": "Rezervasyon no {no}. Alış saatinizi {tel} numaralı WhatsApp'a yazacağız.", "h_tarih": "Lütfen tarih seçin.", "h_kisi": "Kişi sayısını kontrol edin.", "h_ad": "Adınızı ve soyadınızı yazın.", "h_tel": "WhatsApp numaranızı ülke koduyla yazın (örnek +44 7700 900123).", "h_otel": "Alış için otel adını yazın.", "h_eposta": "E-posta adresi geçerli değil.", "h_tur": "Bu tur için şimdilik WhatsApp'tan yazın.", "h_sinir": "Çok fazla deneme oldu. Lütfen WhatsApp'tan yazın.", "h_genel": "Gönderilemedi. Tekrar deneyin ya da aşağıdaki düğmeyle WhatsApp'tan gönderin.", "yedek": "WhatsApp'tan gönder", "wa_ilk": "Merhaba, {v} için rezervasyon yapmak istiyorum.", "wa_ad": "Ad soyad: {v}", "wa_tel": "Telefon: {v}", "wa_otel": "Otel: {v}"}}</script>
+<script src="../../js/site.js?s=12082333"></script>
+<script src="../../js/fiyat.js?s=12082333" defer></script>
+<script src="../../js/vista.js?s=12082333" data-uc="https://panel.cappadociavista.com" data-yerel="http://localhost:8798" defer></script>
+<script src="../../js/cerez.js?s=12082333" data-ga="G-72TVFTWES3" data-dil="tr" data-metin="{&quot;tr&quot;: {&quot;ad&quot;: &quot;Çerez tercihi&quot;, &quot;metin&quot;: &quot;Siteyi kaç kişinin gezdiğini görmek için Google Analytics çerezi kullanmak istiyoruz. İzin vermezseniz site aynı şekilde çalışır.&quot;, &quot;evet&quot;: &quot;İzin ver&quot;, &quot;hayir&quot;: &quot;İstemiyorum&quot;, &quot;bag&quot;: &quot;../../tr/gizlilik/&quot;, &quot;bag_ad&quot;: &quot;Gizlilik&quot;}}" defer></script>
 </body>
 </html>

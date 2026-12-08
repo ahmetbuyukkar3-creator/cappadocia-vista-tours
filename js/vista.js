@@ -159,6 +159,7 @@ try {
       if (o && o.event) {
         if (o.event === 'whatsapp_tik') wa = 1;
         if (o.event === 'form_gonder') { form = 1; wa = 1; }  // form WhatsApp'ı açar
+        if (o.event === 'rez_gonder') form = 1;               // tur sayfasındaki rezervasyon (8 Ara 2026): WhatsApp açılmaz
         if (o.event !== 'dil_sayfasi') { say(); olc(); gonder('o', { o: o.event, ov: o.yer || o.dil || '' }); }
       }
     } catch (e) {}

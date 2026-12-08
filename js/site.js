@@ -1,7 +1,7 @@
 /* Cappadocia Vista Tours · site v4 (27 Kas 2026)
    Kaydırma filmi yok. Hareket yalnız giriş videosu alanında: video oynar, yazılar sahneye göre değişir.
    Sıra: ölçüm · üst çubuk ve menüler · giriş videosu · yana kayan şeritler · tur süzgeci · görünürken giriş ·
-   galeri ve büyütme · iletişim formu · tur sayfasındaki küçük rezervasyon kutusu.
+   galeri ve büyütme · iletişim formu · tur sayfasındaki rezervasyon kutusu (WhatsApp'sız, VISTA'ya).
    Her parça kendi içinde korunur: biri hata verirse diğerleri çalışmaya devam eder. */
 (function () {
 'use strict';
@@ -31,7 +31,8 @@ dene('olcum', function () {
 /* ---------- üst çubuk, açılır listeler, telefon menüsü ---------- */
 var menuKapa = null;
 dene('ust', function () {
-  var bar = el('bar'), yaz = el('yaz'), iletisim = el('iletisim'), bekle = false;
+  // tur sayfasında (8 Ara 2026 gece) rezervasyon kutusu ekrandayken de gizlenir: telefonda formun üstüne binmesin
+  var bar = el('bar'), yaz = el('yaz'), iletisim = el('iletisim') || el('rez'), bekle = false;
   function bak() {
     bekle = false;
     var y = window.pageYOffset || kok.scrollTop || 0, r;
@@ -409,26 +410,120 @@ dene('form', function () {
   });
 });
 
-/* ---------- tur sayfası: küçük rezervasyon kutusu (tarih + kişi → hazır WhatsApp mesajı) ---------- */
+/* ---------- tur sayfası: rezervasyon kutusu (8 Ara 2026) ----------
+   Hüseyin Bey: "WhatsApp'tan yazmak istemiyor müşteri, buradan yazsın". 1. adım tarih + yetişkin / çocuk, 2. adım ad soyad, WhatsApp
+   numarası, otel (e-posta, not isteğe bağlı). Gönderilince doğrudan VISTA'ya gider (/api/vista/rez); VISTA misafire WhatsApp'tan yazar,
+   siparişi firmaya iletir. VISTA'ya ulaşılamazsa bilgiler kaybolmasın diye hazır WhatsApp mesajı önerilir. */
+// Numara kuralı ../../vista_is.py → telefon_duzelt ile AYNI (birini değiştiren ötekini de değiştirir).
+function telDuzelt(s) {
+  s = String(s || '').replace(/^\s+|\s+$/g, '');
+  var r = s.replace(/\D/g, '');
+  if (s.charAt(0) !== '+') {
+    if (r.slice(0, 2) === '00') r = r.slice(2);
+    else if (r.length === 11 && r.slice(0, 2) === '05') r = '9' + r;
+    else if (r.length === 10 && r.charAt(0) === '5') r = '90' + r;
+  }
+  return r.length >= 10 && r.length <= 15 && r.charAt(0) !== '0' ? r : '';
+}
+function sade(s) { return String(s || '').replace(/\s+/g, ' ').replace(/^ | $/g, ''); }
 dene('mini', function () {
   var form = el('mini');
   if (!form) return;
-  var alan = form.elements, ad = form.getAttribute('data-ad'), kod = form.getAttribute('data-kod');
+  var alan = form.elements, kod = form.getAttribute('data-kod'), turAd = form.getAttribute('data-ad');
+  var R = V.rez || {}, adim1 = form.querySelector('[data-adim="1"]'), adim2 = form.querySelector('[data-adim="2"]');
+  var hata = form.querySelector('.rz-hata'), dugme = form.querySelector('[data-gonder]'), tamam = el('rezTamam'), gidiyor = false;
   try { alan.tarih.min = bugun(); } catch (e) {}
-  hepsi('.sayac button', form).forEach(function (d) { d.addEventListener('click', function () {
-    var n = (parseInt(alan.kisi.value, 10) || 0) + (+d.getAttribute('data-d'));
-    alan.kisi.value = Math.max(1, Math.min(60, n));
+  function sayi(g, en, ust) { var n = parseInt(g.value, 10); return isNaN(n) ? en : Math.max(en, Math.min(ust, n)); }
+  hepsi('.sayac', form).forEach(function (s) {
+    var g = s.querySelector('input'), en = +g.min, ust = +g.max;
+    hepsi('button', s).forEach(function (d) { d.addEventListener('click', function () {
+      g.value = Math.max(en, Math.min(ust, sayi(g, en, ust) + (+d.getAttribute('data-d'))));
+    }); });
+  });
+  function uyar(metin, girdi, yedekTalep) {
+    hata.textContent = metin || '';
+    hata.hidden = !metin;
+    if (metin && yedekTalep) {                                  // VISTA'ya ulaşılamadı: aynı bilgilerle hazır WhatsApp mesajı
+      var a = document.createElement('a');
+      a.className = 'dugme wa genis'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = R.yedek;
+      a.href = 'https://wa.me/' + V.wa_no + '?text=' + encodeURIComponent(yedekMesaj(yedekTalep));
+      a.addEventListener('click', function () { dataLayer.push({ event: 'whatsapp_tik', dil: DIL, yer: 'rez-yedek-' + kod }); });
+      hata.appendChild(a);
+    }
+    if (girdi) { girdi.setAttribute('aria-invalid', 'true'); try { girdi.focus(); } catch (e) {} }
+  }
+  function yedekMesaj(t) {
+    var s = [koy(R.wa_ilk, turAd), koy(V.m_tarih, gunAyYil(t.tarih)), koy(V.m_kisi, t.yetiskin + (t.cocuk ? ' + ' + t.cocuk : '')),
+             koy(R.wa_ad, t.ad), koy(R.wa_tel, t.tel), koy(R.wa_otel, t.otel)];
+    if (t.eposta) s.push(t.eposta);
+    if (t.not) s.push(t.not);
+    s.push(V.etiket);
+    return s.join('\n');
+  }
+  form.addEventListener('input', function (o) {
+    if (o.target && o.target.removeAttribute) o.target.removeAttribute('aria-invalid');
+    if (!hata.hidden && !gidiyor) uyar('');
+  });
+  function ozet() {
+    var t = alan.tarih.value, yaz = gunAyYil(t), y = sayi(alan.yetiskin, 1, 60), c = sayi(alan.cocuk, 0, 30);
+    try { yaz = new Date(t + 'T12:00:00').toLocaleDateString(DIL, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) {}
+    return yaz + ' · ' + koy(y === 1 ? R.oz_y1 : R.oz_y, y) + (c ? ', ' + koy(c === 1 ? R.oz_c1 : R.oz_c, c) : '');
+  }
+  function ileri() {
+    if (!alan.tarih.value || alan.tarih.value < bugun()) return uyar(R.h_tarih, alan.tarih);
+    uyar('');
+    form.querySelector('[data-ozet]').textContent = ozet();
+    adim1.hidden = true; adim2.hidden = false;
+    dataLayer.push({ event: 'rez_basla', dil: DIL, tur: kod });
+    try { alan.ad.focus({ preventScroll: true }); } catch (e) {}
+  }
+  form.querySelector('[data-ileri]').addEventListener('click', ileri);
+  form.querySelector('[data-geri]').addEventListener('click', function () { adim2.hidden = true; adim1.hidden = false; uyar(''); });
+  hepsi('[data-rez-git]').forEach(function (a) { a.addEventListener('click', function (o) {   // "Tur hakkında"nın altındaki düğme
+    o.preventDefault();
+    var k = el('rez');
+    if (k) k.scrollIntoView({ behavior: az ? 'auto' : 'smooth', block: 'start' });
+    try { (adim2.hidden ? alan.tarih : alan.ad).focus({ preventScroll: true }); } catch (e) {}
   }); });
+  hepsi('a[data-olay="rez-sor"]').forEach(function (a) { a.addEventListener('click', function () {
+    dataLayer.push({ event: 'whatsapp_tik', dil: DIL, yer: 'rez-sor-' + kod }); }); });
+  function bitti(no, t) {
+    form.hidden = true;
+    tamam.querySelector('[data-tamam]').textContent = String(R.tamam_p || '').replace('{no}', no).replace('{tel}', t.telYazi || t.tel);
+    tamam.hidden = false;
+    try { tamam.focus({ preventScroll: true }); } catch (e) {}
+    tamam.scrollIntoView({ behavior: az ? 'auto' : 'smooth', block: 'nearest' });
+    dataLayer.push({ event: 'rez_gonder', dil: DIL, tur: kod, kisi: t.yetiskin + t.cocuk });   // kişisel bilgi gitmez
+  }
+  function birak() { gidiyor = false; dugme.disabled = false; dugme.textContent = R.gonder; }
+  var GIRDI = { tarih: 'tarih', kisi: 'yetiskin', ad: 'ad', tel: 'tel', otel: 'otel', eposta: 'eposta' };
   form.addEventListener('submit', function (o) {
     o.preventDefault();
-    var tarih = alan.tarih.value, kisi = String(parseInt(alan.kisi.value, 10) || '');
-    var ilk = koy(V.tur_wa, ad).replace(V.etiket, '').replace(/\s+$/, '');
-    var satir = [ilk];
-    if (tarih) satir.push(koy(V.m_tarih, gunAyYil(tarih)));
-    if (kisi) satir.push(koy(V.m_kisi, kisi));
-    satir.push(V.etiket);
-    dataLayer.push({ event: 'whatsapp_tik', dil: DIL, yer: 'rez-' + kod });
-    gonder(satir, { ad: '', tarih: tarih, kisi: kisi, turlar: [kod], mesaj: '' });
+    if (gidiyor) return;
+    if (adim2.hidden) return ileri();                           // 1. adımda Enter
+    var t = { tur: kod, tarih: alan.tarih.value, yetiskin: sayi(alan.yetiskin, 1, 60), cocuk: sayi(alan.cocuk, 0, 30),
+              ad: sade(alan.ad.value), tel: telDuzelt(alan.tel.value), otel: sade(alan.otel.value), eposta: alan.eposta.value.replace(/\s/g, ''),
+              not: sade(alan.not.value).slice(0, 400), dil: DIL, h: alan.h.value, z: window.vista ? window.vista.id : '' };
+    if (t.ad.length < 2) return uyar(R.h_ad, alan.ad);
+    if (!t.tel) return uyar(R.h_tel, alan.tel);
+    if (t.otel.length < 2) return uyar(R.h_otel, alan.otel);
+    if (t.eposta && !/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(t.eposta)) return uyar(R.h_eposta, alan.eposta);
+    t.telYazi = /^\+/.test(sade(alan.tel.value)) ? sade(alan.tel.value) : '+' + t.tel;   // onayda misafirin kendi yazışı
+    t.tel = '+' + t.tel;
+    uyar('');
+    var uc = (window.vista && window.vista.uc) ? window.vista.uc + '/api/vista/rez' : '';
+    if (!uc || !window.fetch) return uyar(R.h_genel, null, t);
+    gidiyor = true; dugme.disabled = true; dugme.textContent = R.gidiyor;
+    // başlık eklenmez: tarayıcı ön sorgu yapmadan doğrudan gönderir (talep ile aynı yol)
+    fetch(uc, { method: 'POST', credentials: 'omit', body: JSON.stringify(t) }).then(function (r) {
+      return r.json().then(function (j) { return j || {}; }, function () { return {}; });
+    }).then(function (j) {
+      if (j.tamam) return bitti(j.no, t);
+      birak();
+      var g = GIRDI[j.hata] && alan[GIRDI[j.hata]];
+      if (g && adim1.contains(g)) { adim2.hidden = true; adim1.hidden = false; }      // tarih / kişi hatası: 1. adıma dön
+      uyar(R['h_' + j.hata] || R.h_genel, g || null, (R['h_' + j.hata] && j.hata !== 'sinir' && j.hata !== 'tur') ? null : t);
+    }, function () { birak(); uyar(R.h_genel, null, t); });
   });
 });
 

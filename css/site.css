@@ -386,6 +386,32 @@ h1,h2,h3{font-weight:700;line-height:1.08;letter-spacing:-.02em}
 .sayac button:hover{background:var(--krem)}
 .sayac input{height:100%;border:0;border-radius:0;background:none;text-align:center;padding:0;font-weight:700;-moz-appearance:textfield;appearance:textfield}
 .sayac input::-webkit-outer-spin-button,.sayac input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+/* rezervasyon kutusu (8 Ara 2026): iki adım, WhatsApp'sız; gönderilince onay */
+.tp-mini{display:block}
+.rz-adim{display:grid;grid-template-columns:1fr 1fr;gap:12px;animation:rzGir .35s ease both}
+.rz-adim[hidden]{display:none}
+.rz-tam,.rz-adim .dugme{grid-column:1/-1}
+.rz-dugme{background:var(--vurgu);color:#fff}
+.rz-dugme:hover{background:var(--vurgu-k)}
+.rz-dugme i{transition:transform .2s}
+.rz-dugme:hover i{transform:translateX(3px)}
+.rz-dugme[disabled]{opacity:.72;cursor:progress}
+.rz-ozet{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:12px;background:var(--krem);font-size:13.5px;font-weight:700;line-height:1.35}
+.rz-degis{flex:none;font-size:12.5px;font-weight:700;color:var(--vurgu);text-decoration:underline;text-underline-offset:3px}
+.alan input[aria-invalid="true"],.alan textarea[aria-invalid="true"]{border-color:#c0392b;background:#fff6f4}
+.alan input::placeholder,.alan textarea::placeholder{color:#a99f94}
+.rz-tuzak{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.rz-kvkk{font-size:12px;line-height:1.5;color:var(--soluk)}
+.rz-kvkk a{text-decoration:underline;text-underline-offset:2px}
+.rz-hata{margin-top:12px;padding:11px 14px;border-radius:12px;background:#fdeeea;color:#9c2f14;font-size:13.5px;line-height:1.45;font-weight:600}
+.rz-hata .dugme{margin-top:10px}
+.rz-tamam{margin-top:16px;padding:22px 18px;border-radius:16px;background:#eef7f0;text-align:center;animation:rzGir .4s ease both}
+.rz-tamam:focus{outline:none}
+.rz-tamam h3{font-size:18px;line-height:1.25;margin:12px 0 6px}
+.rz-tamam p{font-size:14px;line-height:1.55;color:#3d4a40}
+.rz-tik{display:block;width:52px;height:52px;margin:0 auto;border-radius:50%;background:var(--wa);position:relative}
+.rz-tik::after{content:"";position:absolute;left:19px;top:12px;width:12px;height:23px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
+@keyframes rzGir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .tp-rez-not{margin-top:12px;font-size:12.5px;line-height:1.5;color:var(--soluk)}
 .tp-form{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:13.5px;font-weight:700}
 .tp-form i{font-style:normal;transition:transform .2s}
