@@ -25,7 +25,7 @@
 <link rel="icon" href="../../img/ikon.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="../../img/tur-safari.webp" imagesrcset="../../img/tur-safari-k.webp 900w, ../../img/tur-safari.webp 1600w" imagesizes="(max-width: 900px) 100vw, 60vw">
 <link rel="stylesheet" href="../../font/montserrat.css">
-<link rel="stylesheet" href="../../css/site.css?s=12082333">
+<link rel="stylesheet" href="../../css/site.css?s=12082347">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TouristTrip", "name": "Jeep Safari", "description": "Open-jeep safari in Cappadocia: Paşabağ, Devrent and the Red Valley. Views from hilltops you cannot reach on foot. Message us on WhatsApp for dates.", "url": "https://cappadociavista.com/en/jeep-safari/", "image": "https://cappadociavista.com/img/tur-safari.webp", "touristType": "Leisure", "provider": {"@type": "TravelAgency", "name": "Cappadocia Vista Tours", "url": "https://cappadociavista.com/en/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cappadocia Vista Tours", "item": "https://cappadociavista.com/en/"}, {"@type": "ListItem", "position": 2, "name": "Jeep Safari", "item": "https://cappadociavista.com/en/jeep-safari/"}]}]</script>
 <script>document.documentElement.className = 'js';</script>
 </head>
@@ -145,15 +145,19 @@
         <h2>Book this tour</h2>
         <div class="tp-fiyat fy" data-fiyat="safari" hidden></div>
         <ul class="tp-bilgi"><li data-tb="safari.sure" data-yedek="Half day"><span>Duration</span><b>Half day</b></li><li data-tb="safari.kisi"><span>Group</span><b>Up to 6 people</b></li><li data-tb="safari.saat" hidden><span>Time</span><b></b></li></ul>
-        <form class="tp-mini" id="mini" data-ad="Jeep Safari" data-kod="safari" novalidate>
+        <form class="tp-mini" id="mini" data-ad="Jeep Safari" data-kod="safari" data-arac="jeep" data-kap="4" novalidate>
           <div class="rz-adim" data-adim="1">
-            <label class="alan rz-tam"><span>Date</span><input type="date" name="tarih" required></label>
-            <div class="alan"><span id="miniY">Adults</span>
-              <div class="sayac"><button type="button" data-d="-1" aria-label="-">&minus;</button><input type="number" name="yetiskin" value="2" min="1" max="60" inputmode="numeric" aria-labelledby="miniY"><button type="button" data-d="1" aria-label="+">+</button></div>
+            <div class="alan rz-tam"><span id="miniT">Date</span>
+              <button type="button" class="rz-tarih" data-takvim aria-haspopup="dialog" aria-labelledby="miniT miniTY"><i aria-hidden="true"></i><b id="miniTY" data-tarih-yazi>Select a date</b></button>
+              <input type="hidden" name="tarih">
             </div>
-            <div class="alan"><span id="miniC">Children</span>
-              <div class="sayac"><button type="button" data-d="-1" aria-label="-">&minus;</button><input type="number" name="cocuk" value="0" min="0" max="30" inputmode="numeric" aria-labelledby="miniC"><button type="button" data-d="1" aria-label="+">+</button></div>
+            <div class="rz-sayi rz-tam"><span id="mini_yetiskin"><b>Adults</b></span>
+              <div class="sayac"><button type="button" data-d="-1" aria-label="-">&minus;</button><input type="number" name="yetiskin" value="2" min="1" max="60" inputmode="numeric" aria-labelledby="mini_yetiskin"><button type="button" data-d="1" aria-label="+">+</button></div>
             </div>
+            <div class="rz-sayi rz-tam"><span id="mini_cocuk"><b>Children</b></span>
+              <div class="sayac"><button type="button" data-d="-1" aria-label="-">&minus;</button><input type="number" name="cocuk" value="0" min="0" max="30" inputmode="numeric" aria-labelledby="mini_cocuk"><button type="button" data-d="1" aria-label="+">+</button></div>
+            </div>
+            <div class="rz-doku rz-tam" data-doku aria-live="polite" hidden></div>
             <button class="dugme rz-dugme buyuk genis" type="button" data-ileri>Book now <i>&rarr;</i></button>
           </div>
           <div class="rz-adim" data-adim="2" hidden>
@@ -248,10 +252,10 @@
   <button class="b-ok b-ileri" id="bIleri" type="button" aria-label="Next">&rarr;</button>
 </div>
 
-<script id="veri" type="application/json">{"dil": "en", "wa_no": "905315683638", "etiket": "[EN]", "tur_wa": "Hello, I would like information about: {v}. [EN]", "ayrac": ", ", "m_selam": "Hello, I am {v}.", "m_adsiz": "Hello.", "m_tarih": "Date: {v}", "m_kisi": "People: {v}", "m_turlar": "Tours of interest: {v}", "kat": {"balon": "Balloon", "atv": "ATV", "safari": "Jeep Safari", "at": "Horseback", "gece": "Turkish Night"}, "form_uc": "", "tb": {"dk": "{v} min", "sa": "{v} hours", "ya": " or ", "kisi": "Up to {v} people", "fiyat": "{s}{v}", "den": "from {f}", "ond": ".", "b_kisi": "per person", "b_arac": "per vehicle", "ad_saat": "Time", "ad_sure": "Duration", "ad_kisi": "Group", "ad_fiyat": "Price"}, "rez": {"oz_y1": "1 adult", "oz_y": "{v} adults", "oz_c1": "1 child", "oz_c": "{v} children", "gidiyor": "Sending…", "gonder": "Send booking", "tamam_p": "Booking no. {no}. We will send your pick-up time to your WhatsApp {tel}.", "h_tarih": "Please choose a date.", "h_kisi": "Please check the number of people.", "h_ad": "Please enter your full name.", "h_tel": "Enter your WhatsApp number with the country code (e.g. +44 7700 900123).", "h_otel": "Enter your hotel name for the pick-up.", "h_eposta": "This email address is not valid.", "h_tur": "For this tour, please message us on WhatsApp for now.", "h_sinir": "Too many attempts. Please message us on WhatsApp.", "h_genel": "Could not send. Try again or send it on WhatsApp with the button below.", "yedek": "Send on WhatsApp", "wa_ilk": "Hello, I would like to book: {v}.", "wa_ad": "Name: {v}", "wa_tel": "Phone: {v}", "wa_otel": "Hotel: {v}"}}</script>
-<script src="../../js/site.js?s=12082333"></script>
-<script src="../../js/fiyat.js?s=12082333" defer></script>
-<script src="../../js/vista.js?s=12082333" data-uc="https://panel.cappadociavista.com" data-yerel="http://localhost:8798" defer></script>
-<script src="../../js/cerez.js?s=12082333" data-ga="G-72TVFTWES3" data-dil="en" data-metin="{&quot;en&quot;: {&quot;ad&quot;: &quot;Cookie choice&quot;, &quot;metin&quot;: &quot;We would like to use Google Analytics cookies to see how many people visit this site. If you say no, the site works exactly the same.&quot;, &quot;evet&quot;: &quot;Allow&quot;, &quot;hayir&quot;: &quot;No thanks&quot;, &quot;bag&quot;: &quot;../../en/privacy/&quot;, &quot;bag_ad&quot;: &quot;Privacy&quot;}}" defer></script>
+<script id="veri" type="application/json">{"dil": "en", "wa_no": "905315683638", "etiket": "[EN]", "tur_wa": "Hello, I would like information about: {v}. [EN]", "ayrac": ", ", "m_selam": "Hello, I am {v}.", "m_adsiz": "Hello.", "m_tarih": "Date: {v}", "m_kisi": "People: {v}", "m_turlar": "Tours of interest: {v}", "kat": {"balon": "Balloon", "atv": "ATV", "safari": "Jeep Safari", "at": "Horseback", "gece": "Turkish Night"}, "form_uc": "", "tb": {"dk": "{v} min", "sa": "{v} hours", "ya": " or ", "kisi": "Up to {v} people", "fiyat": "{s}{v}", "den": "from {f}", "ond": ".", "b_kisi": "per person", "b_arac": "per vehicle", "ad_saat": "Time", "ad_sure": "Duration", "ad_kisi": "Group", "ad_fiyat": "Price"}, "rez": {"oz_y1": "1 adult", "oz_y": "{v} adults", "oz_c1": "1 child", "oz_c": "{v} children", "oz_b1": "1 infant", "oz_b": "{v} infants", "tarih_sec": "Select a date", "takvim_h": "Choose your date", "ay_once": "Previous month", "ay_sonra": "Next month", "kapat": "Close", "d_yarim": "half price", "d_ucretsiz": "Free", "d_atv1": "1 ATV", "d_atv": "{v} ATVs", "d_jeep1": "1 jeep", "d_jeep": "{v} jeeps", "d_arac1": "1 car", "d_arac": "{v} cars", "d_atv_not": "Up to 2 people ride one ATV; the price is per ATV.", "d_jeep_not": "Up to 4 people per jeep; the price is per vehicle.", "d_arac_not": "Up to 4 people per car; the price is per vehicle.", "d_toplam": "Total", "gidiyor": "Sending…", "gonder": "Send booking", "tamam_p": "Booking no. {no}. We will send your pick-up time to your WhatsApp {tel}.", "h_tarih": "Please choose a date.", "h_kisi": "Please check the number of people.", "h_ad": "Please enter your full name.", "h_tel": "Enter your WhatsApp number with the country code (e.g. +44 7700 900123).", "h_otel": "Enter your hotel name for the pick-up.", "h_eposta": "This email address is not valid.", "h_tur": "For this tour, please message us on WhatsApp for now.", "h_sinir": "Too many attempts. Please message us on WhatsApp.", "h_genel": "Could not send. Try again or send it on WhatsApp with the button below.", "yedek": "Send on WhatsApp", "wa_ilk": "Hello, I would like to book: {v}.", "wa_ad": "Name: {v}", "wa_tel": "Phone: {v}", "wa_otel": "Hotel: {v}"}}</script>
+<script src="../../js/site.js?s=12082347"></script>
+<script src="../../js/fiyat.js?s=12082347" defer></script>
+<script src="../../js/vista.js?s=12082347" data-uc="https://panel.cappadociavista.com" data-yerel="http://localhost:8798" defer></script>
+<script src="../../js/cerez.js?s=12082347" data-ga="G-72TVFTWES3" data-dil="en" data-metin="{&quot;en&quot;: {&quot;ad&quot;: &quot;Cookie choice&quot;, &quot;metin&quot;: &quot;We would like to use Google Analytics cookies to see how many people visit this site. If you say no, the site works exactly the same.&quot;, &quot;evet&quot;: &quot;Allow&quot;, &quot;hayir&quot;: &quot;No thanks&quot;, &quot;bag&quot;: &quot;../../en/privacy/&quot;, &quot;bag_ad&quot;: &quot;Privacy&quot;}}" defer></script>
 </body>
 </html>

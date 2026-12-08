@@ -412,6 +412,50 @@ h1,h2,h3{font-weight:700;line-height:1.08;letter-spacing:-.02em}
 .rz-tik{display:block;width:52px;height:52px;margin:0 auto;border-radius:50%;background:var(--wa);position:relative}
 .rz-tik::after{content:"";position:absolute;left:19px;top:12px;width:12px;height:23px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
 @keyframes rzGir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* tarih alanı, kişi satırları, fiyat dökümü, büyük takvim (8 Ara 2026 gece, Hüseyin Bey'in videosu) */
+.rz-tarih{display:flex;align-items:center;gap:12px;width:100%;height:52px;padding:0 14px;border:1px solid var(--cizgi);border-radius:12px;background:var(--zemin);font:inherit;font-size:15px;text-align:left;cursor:pointer;transition:border-color .2s,background .2s}
+.rz-tarih:hover{border-color:var(--murekkep);background:#fff}
+.rz-tarih b{font-weight:600;color:var(--soluk)}
+.rz-tarih.dolu b{font-weight:700;color:var(--murekkep)}
+.rz-tarih[aria-invalid="true"]{border-color:#c0392b;background:#fff6f4}
+.rz-tarih i{flex:none;width:20px;height:20px;border:2px solid var(--vurgu);border-radius:5px;position:relative}
+.rz-tarih i::before{content:"";position:absolute;left:2px;right:2px;top:4px;height:2px;background:var(--vurgu)}
+.rz-tarih i::after{content:"";position:absolute;left:4px;top:8px;width:3px;height:3px;background:var(--vurgu);box-shadow:5px 0 var(--vurgu),0 4px var(--vurgu),5px 4px var(--vurgu)}
+.rz-sayi{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0}
+.rz-sayi>span{display:grid;line-height:1.25}
+.rz-sayi b{font-size:14.5px}
+.rz-sayi small{font-size:12px;color:var(--soluk)}
+.rz-sayi .sayac{width:132px;flex:none;height:44px;grid-template-columns:40px 1fr 40px}
+.rz-doku{padding:12px 14px;border-radius:12px;background:var(--krem);font-size:13.5px;line-height:1.4}
+.rz-doku p{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+.rz-doku p span:last-child{flex:none;font-weight:600}
+.rz-doku .top{margin-top:6px;padding-top:9px;border-top:1px solid rgba(29,26,23,.14);font-size:15px;font-weight:700}
+.rz-doku .top span:last-child{font-weight:800}
+.rz-doku small{display:block;margin-top:6px;font-size:12px;color:var(--soluk)}
+.tkv{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(29,26,23,.42);animation:tkvGir .2s ease both}
+.tkv[hidden]{display:none}
+.tkv-ic{width:min(760px,100%);max-height:calc(100vh - 40px);overflow:auto;background:#fff;border-radius:22px;box-shadow:0 30px 70px -30px rgba(29,26,23,.6);padding:22px 24px 24px;animation:rzGir .25s ease both}
+.tkv-ust{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.tkv-ust b{font-size:19px;letter-spacing:-.01em}
+.tkv-ust div{display:flex;gap:6px}
+.tkv-ust button{width:40px;height:40px;border-radius:50%;border:1px solid var(--cizgi);font-size:20px;line-height:1;display:grid;place-items:center;transition:background .2s,opacity .2s}
+.tkv-ust button:hover{background:var(--krem)}
+.tkv-ust button:disabled{opacity:.3;cursor:default;background:none}
+.tkv-aylar{display:grid;grid-template-columns:1fr 1fr;gap:34px}
+.tkv-ay h3{font-size:15.5px;text-align:center;margin:4px 0 10px;text-transform:capitalize}
+.tkv-gun,.tkv-izgara{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.tkv-gun span{font-size:11.5px;font-weight:700;color:var(--soluk);text-align:center;padding:4px 0;text-transform:uppercase}
+.tkv-izgara button{aspect-ratio:1;border-radius:50%;font-size:14.5px;font-weight:600;display:grid;place-items:center;transition:background .15s,color .15s}
+.tkv-izgara button:hover:not(:disabled){background:var(--krem)}
+.tkv-izgara button:disabled{color:#c9c0b5;cursor:default;font-weight:500}
+.tkv-izgara button.bugun{box-shadow:inset 0 0 0 1.5px var(--cizgi)}
+.tkv-izgara button.sec{background:var(--vurgu);color:#fff}
+@keyframes tkvGir{from{opacity:0}to{opacity:1}}
+@media(max-width:700px){
+  .tkv{padding:0;align-items:flex-end}
+  .tkv-ic{border-radius:22px 22px 0 0;max-height:92vh;padding:18px 16px 22px}
+  .tkv-aylar{grid-template-columns:1fr;gap:20px}
+}
 .tp-rez-not{margin-top:12px;font-size:12.5px;line-height:1.5;color:var(--soluk)}
 .tp-form{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:13.5px;font-weight:700}
 .tp-form i{font-style:normal;transition:transform .2s}

@@ -430,16 +430,156 @@ dene('mini', function () {
   var form = el('mini');
   if (!form) return;
   var alan = form.elements, kod = form.getAttribute('data-kod'), turAd = form.getAttribute('data-ad');
-  var R = V.rez || {}, adim1 = form.querySelector('[data-adim="1"]'), adim2 = form.querySelector('[data-adim="2"]');
+  var YARIM = form.getAttribute('data-yarim') === '1', ARAC = form.getAttribute('data-arac') || '', KAP = +form.getAttribute('data-kap') || 0;
+  var R = V.rez || {}, TB = V.tb || {}, adim1 = form.querySelector('[data-adim="1"]'), adim2 = form.querySelector('[data-adim="2"]');
+  var tarihD = form.querySelector('[data-takvim]'), tarihY = form.querySelector('[data-tarih-yazi]'), dokuK = form.querySelector('[data-doku]');
   var hata = form.querySelector('.rz-hata'), dugme = form.querySelector('[data-gonder]'), tamam = el('rezTamam'), gidiyor = false;
-  try { alan.tarih.min = bugun(); } catch (e) {}
+  function gunEkle(t, n) { var d = new Date(+t.slice(0, 4), +t.slice(5, 7) - 1, +t.slice(8, 10) + n); return d.getFullYear() + '-' + iki(d.getMonth() + 1) + '-' + iki(d.getDate()); }
+  // balon şafakta uçar: bugün seçilemez. En uzak tarih sunucudaki sınırla aynı (400 gün, ../../vista_is.py SITE_REZ_GUN).
+  var ILK = /^(balon|soganli|balontur)$/.test(kod) ? gunEkle(bugun(), 1) : bugun(), SON = gunEkle(bugun(), 400);
   function sayi(g, en, ust) { var n = parseInt(g.value, 10); return isNaN(n) ? en : Math.max(en, Math.min(ust, n)); }
+  function kisiler() { return { y: sayi(alan.yetiskin, 1, 60), c: sayi(alan.cocuk, 0, 30), b: alan.bebek ? sayi(alan.bebek, 0, 20) : 0 }; }
+  function cok(tek, cogul, n) { return koy(n === 1 ? tek : cogul, n); }
+  function kisiYazi(k) { return cok(R.oz_y1, R.oz_y, k.y) + (k.c ? ', ' + cok(R.oz_c1, R.oz_c, k.c) : '') + (k.b ? ', ' + cok(R.oz_b1, R.oz_b, k.b) : ''); }
+  function tarihYaz(t) {
+    try { return new Date(t + 'T12:00:00').toLocaleDateString(DIL, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }); }
+    catch (e) { return gunAyYil(t); }
+  }
   hepsi('.sayac', form).forEach(function (s) {
     var g = s.querySelector('input'), en = +g.min, ust = +g.max;
     hepsi('button', s).forEach(function (d) { d.addEventListener('click', function () {
       g.value = Math.max(en, Math.min(ust, sayi(g, en, ust) + (+d.getAttribute('data-d'))));
+      doku();
     }); });
   });
+
+  /* ---- fiyat dökümü (8 Ara 2026 gece): sayfadaki fiyat (js/fiyat.js → vistaFiyat.deger) × kişi / araç. Fiyat okunamadıysa görünmez.
+     Çocuk ve araç kuralı sayfa_uret.py YARIM_UCRET / ARAC_KAP (Hüseyin Bey'in VISTA bilgisi). */
+  var sonFiyat = null;
+  function rakam(n) { var r = Math.round(n * 100) / 100; return r % 1 === 0 ? String(r) : r.toFixed(2).replace('.', TB.ond || '.'); }
+  function tutar(n, f) { return String(TB.fiyat || '{v} {s}').replace('{v}', rakam(n)).replace('{s}', f.simge); }
+  function satirP(a, b, sinif) {
+    var p = document.createElement('p'), x = document.createElement('span'), z = document.createElement('span');
+    x.textContent = a; z.textContent = b; p.appendChild(x); p.appendChild(z); if (sinif) p.className = sinif; return p;
+  }
+  function doku() {
+    var f = ((window.vistaFiyat || {}).deger || {})[kod], k = kisiler(), satir = [], top, n, cf, not = '';
+    sonFiyat = null;
+    if (!dokuK) return;
+    if (!f || !(f.n > 0)) { dokuK.hidden = true; dokuK.textContent = ''; return; }
+    if (f.b === 'arac' && ARAC && KAP) {
+      n = Math.ceil((k.y + k.c) / KAP);
+      top = n * f.n;
+      satir.push([cok(R['d_' + ARAC + '1'], R['d_' + ARAC], n) + ' × ' + tutar(f.n, f), tutar(top, f)]);
+      not = R['d_' + ARAC + '_not'];
+    } else {
+      top = k.y * f.n;
+      satir.push([cok(R.oz_y1, R.oz_y, k.y) + ' × ' + tutar(f.n, f), tutar(top, f)]);
+      if (k.c) {
+        cf = YARIM ? f.n / 2 : f.n;
+        top += k.c * cf;
+        satir.push([cok(R.oz_c1, R.oz_c, k.c) + ' × ' + tutar(cf, f) + (YARIM ? ' (' + R.d_yarim + ')' : ''), tutar(k.c * cf, f)]);
+      }
+      if (k.b) satir.push([cok(R.oz_b1, R.oz_b, k.b), R.d_ucretsiz]);
+    }
+    var topYazi = f.den && TB.den ? TB.den.replace('{f}', tutar(top, f)) : tutar(top, f);
+    dokuK.textContent = '';
+    satir.forEach(function (s) { dokuK.appendChild(satirP(s[0], s[1])); });
+    dokuK.appendChild(satirP(R.d_toplam, topYazi, 'top'));
+    if (not) { var s = document.createElement('small'); s.textContent = not; dokuK.appendChild(s); }
+    dokuK.hidden = false;
+    sonFiyat = { tutar: Math.round(top * 100) / 100, para: f.para, den: f.den ? 1 : 0, yazi: topYazi };
+  }
+  document.addEventListener('vista-fiyat', doku);
+  doku();
+
+  /* ---- büyük takvim (8 Ara 2026 gece, Hüseyin Bey: GetYourGuide gibi iki ay yan yana; telefonda alttan açılır, iki ay alt alta).
+     "Müsaitliği kontrol et" adımı yok: gün seçilir, kutu kapanır. */
+  var tk = null, gorAy = null;
+  var GUNLER = [0, 1, 2, 3, 4, 5, 6].map(function (i) {                 // 1 Ocak 2024 Pazartesi: hafta pazartesi başlar
+    try { return new Date(2024, 0, 1 + i).toLocaleDateString(DIL, { weekday: 'short' }); } catch (e) { return ''; } });
+  function isoAy(d) { return d.getFullYear() + '-' + iki(d.getMonth() + 1); }
+  function takvimKur() {
+    tk = document.createElement('div');
+    tk.className = 'tkv'; tk.hidden = true;
+    tk.setAttribute('role', 'dialog'); tk.setAttribute('aria-modal', 'true'); tk.setAttribute('aria-label', R.takvim_h || '');
+    tk.innerHTML = '<div class="tkv-ic"><div class="tkv-ust"><b></b><div><button type="button" data-ay="-1">&lsaquo;</button>'
+      + '<button type="button" data-ay="1">&rsaquo;</button><button type="button" data-kapat>&times;</button></div></div><div class="tkv-aylar"></div></div>';
+    tk.querySelector('.tkv-ust b').textContent = R.takvim_h || '';
+    tk.querySelector('[data-ay="-1"]').setAttribute('aria-label', R.ay_once || '');
+    tk.querySelector('[data-ay="1"]').setAttribute('aria-label', R.ay_sonra || '');
+    tk.querySelector('[data-kapat]').setAttribute('aria-label', R.kapat || '');
+    tk.addEventListener('click', function (o) {
+      if (o.target === tk) return kapat();
+      var d = o.target.closest ? o.target.closest('button') : null;
+      if (!d || d.disabled) return;
+      if (d.hasAttribute('data-kapat')) return kapat();
+      if (d.hasAttribute('data-ay')) { gorAy = new Date(gorAy.getFullYear(), gorAy.getMonth() + (+d.getAttribute('data-ay')), 1); return ciz(); }
+      if (d.getAttribute('data-g')) sec(d.getAttribute('data-g'));
+    });
+    tk.addEventListener('keydown', function (o) {
+      if (o.key === 'Escape') { o.preventDefault(); kapat(); return; }
+      if (o.key !== 'Tab') return;
+      var b = hepsi('button:not(:disabled)', tk), ilk = b[0], son = b[b.length - 1];   // odak takvimin içinde kalır
+      if (o.shiftKey && document.activeElement === ilk) { o.preventDefault(); son.focus(); }
+      else if (!o.shiftKey && document.activeElement === son) { o.preventDefault(); ilk.focus(); }
+    });
+    document.body.appendChild(tk);
+  }
+  function ayKur(m) {
+    var k = document.createElement('div'), h = document.createElement('h3'), g = document.createElement('div'), iz = document.createElement('div');
+    var bos = (m.getDay() + 6) % 7, n = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate(), bg = bugun(), secili = alan.tarih.value, j, d, t;
+    k.className = 'tkv-ay'; g.className = 'tkv-gun'; iz.className = 'tkv-izgara';
+    try { h.textContent = m.toLocaleDateString(DIL, { month: 'long', year: 'numeric' }); } catch (e) { h.textContent = isoAy(m); }
+    GUNLER.forEach(function (x) { var s = document.createElement('span'); s.textContent = x; g.appendChild(s); });
+    for (j = 0; j < bos; j++) iz.appendChild(document.createElement('span'));
+    for (j = 1; j <= n; j++) {
+      t = isoAy(m) + '-' + iki(j);
+      d = document.createElement('button');
+      d.type = 'button'; d.textContent = j; d.setAttribute('data-g', t); d.setAttribute('aria-label', tarihYaz(t));
+      if (t < ILK || t > SON) d.disabled = true;
+      if (t === bg) d.className = 'bugun';
+      if (t === secili) { d.className += ' sec'; d.setAttribute('aria-pressed', 'true'); }
+      iz.appendChild(d);
+    }
+    k.appendChild(h); k.appendChild(g); k.appendChild(iz);
+    return k;
+  }
+  function ciz() {
+    var aylar = tk.querySelector('.tkv-aylar');
+    aylar.textContent = '';
+    aylar.appendChild(ayKur(gorAy));
+    aylar.appendChild(ayKur(new Date(gorAy.getFullYear(), gorAy.getMonth() + 1, 1)));
+    tk.querySelector('[data-ay="-1"]').disabled = isoAy(gorAy) <= ILK.slice(0, 7);
+    tk.querySelector('[data-ay="1"]').disabled = isoAy(new Date(gorAy.getFullYear(), gorAy.getMonth() + 1, 1)) >= SON.slice(0, 7);
+  }
+  function ac() {
+    if (!tk) takvimKur();
+    var t = alan.tarih.value || ILK, f;
+    gorAy = new Date(+t.slice(0, 4), +t.slice(5, 7) - 1, 1);
+    ciz();
+    tk.hidden = false;
+    document.body.style.overflow = 'hidden';
+    f = tk.querySelector('.tkv-izgara .sec') || tk.querySelector('.tkv-izgara button:not(:disabled)') || tk.querySelector('[data-kapat]');
+    try { f.focus(); } catch (e) {}
+    dataLayer.push({ event: 'takvim_ac', dil: DIL, tur: kod });
+  }
+  function kapat() {
+    if (!tk || tk.hidden) return;
+    tk.hidden = true;
+    document.body.style.overflow = '';
+    try { tarihD.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function sec(t) {
+    alan.tarih.value = t;
+    tarihY.textContent = tarihYaz(t);
+    tarihD.classList.add('dolu');
+    tarihD.removeAttribute('aria-invalid');
+    if (!hata.hidden && !gidiyor) uyar('');
+    kapat();
+  }
+  tarihD.addEventListener('click', ac);
+
   function uyar(metin, girdi, yedekTalep) {
     hata.textContent = metin || '';
     hata.hidden = !metin;
@@ -453,7 +593,7 @@ dene('mini', function () {
     if (girdi) { girdi.setAttribute('aria-invalid', 'true'); try { girdi.focus(); } catch (e) {} }
   }
   function yedekMesaj(t) {
-    var s = [koy(R.wa_ilk, turAd), koy(V.m_tarih, gunAyYil(t.tarih)), koy(V.m_kisi, t.yetiskin + (t.cocuk ? ' + ' + t.cocuk : '')),
+    var s = [koy(R.wa_ilk, turAd), koy(V.m_tarih, gunAyYil(t.tarih)), koy(V.m_kisi, kisiYazi({ y: t.yetiskin, c: t.cocuk, b: t.bebek })),
              koy(R.wa_ad, t.ad), koy(R.wa_tel, t.tel), koy(R.wa_otel, t.otel)];
     if (t.eposta) s.push(t.eposta);
     if (t.not) s.push(t.not);
@@ -462,17 +602,14 @@ dene('mini', function () {
   }
   form.addEventListener('input', function (o) {
     if (o.target && o.target.removeAttribute) o.target.removeAttribute('aria-invalid');
+    if (o.target && /^(yetiskin|cocuk|bebek)$/.test(o.target.name)) doku();
     if (!hata.hidden && !gidiyor) uyar('');
   });
-  function ozet() {
-    var t = alan.tarih.value, yaz = gunAyYil(t), y = sayi(alan.yetiskin, 1, 60), c = sayi(alan.cocuk, 0, 30);
-    try { yaz = new Date(t + 'T12:00:00').toLocaleDateString(DIL, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) {}
-    return yaz + ' · ' + koy(y === 1 ? R.oz_y1 : R.oz_y, y) + (c ? ', ' + koy(c === 1 ? R.oz_c1 : R.oz_c, c) : '');
-  }
   function ileri() {
-    if (!alan.tarih.value || alan.tarih.value < bugun()) return uyar(R.h_tarih, alan.tarih);
+    if (!alan.tarih.value || alan.tarih.value < ILK || alan.tarih.value > SON) return uyar(R.h_tarih, tarihD);
     uyar('');
-    form.querySelector('[data-ozet]').textContent = ozet();
+    doku();
+    form.querySelector('[data-ozet]').textContent = tarihYaz(alan.tarih.value) + ' · ' + kisiYazi(kisiler()) + (sonFiyat ? ' · ' + sonFiyat.yazi : '');
     adim1.hidden = true; adim2.hidden = false;
     dataLayer.push({ event: 'rez_basla', dil: DIL, tur: kod });
     try { alan.ad.focus({ preventScroll: true }); } catch (e) {}
@@ -483,7 +620,7 @@ dene('mini', function () {
     o.preventDefault();
     var k = el('rez');
     if (k) k.scrollIntoView({ behavior: az ? 'auto' : 'smooth', block: 'start' });
-    try { (adim2.hidden ? alan.tarih : alan.ad).focus({ preventScroll: true }); } catch (e) {}
+    try { (adim2.hidden ? tarihD : alan.ad).focus({ preventScroll: true }); } catch (e) {}
   }); });
   hepsi('a[data-olay="rez-sor"]').forEach(function (a) { a.addEventListener('click', function () {
     dataLayer.push({ event: 'whatsapp_tik', dil: DIL, yer: 'rez-sor-' + kod }); }); });
@@ -493,7 +630,7 @@ dene('mini', function () {
     tamam.hidden = false;
     try { tamam.focus({ preventScroll: true }); } catch (e) {}
     tamam.scrollIntoView({ behavior: az ? 'auto' : 'smooth', block: 'nearest' });
-    dataLayer.push({ event: 'rez_gonder', dil: DIL, tur: kod, kisi: t.yetiskin + t.cocuk });   // kişisel bilgi gitmez
+    dataLayer.push({ event: 'rez_gonder', dil: DIL, tur: kod, kisi: t.yetiskin + t.cocuk + t.bebek });   // kişisel bilgi gitmez
   }
   function birak() { gidiyor = false; dugme.disabled = false; dugme.textContent = R.gonder; }
   var GIRDI = { tarih: 'tarih', kisi: 'yetiskin', ad: 'ad', tel: 'tel', otel: 'otel', eposta: 'eposta' };
@@ -501,9 +638,11 @@ dene('mini', function () {
     o.preventDefault();
     if (gidiyor) return;
     if (adim2.hidden) return ileri();                           // 1. adımda Enter
-    var t = { tur: kod, tarih: alan.tarih.value, yetiskin: sayi(alan.yetiskin, 1, 60), cocuk: sayi(alan.cocuk, 0, 30),
+    var k = kisiler();
+    var t = { tur: kod, tarih: alan.tarih.value, yetiskin: k.y, cocuk: k.c, bebek: k.b,
               ad: sade(alan.ad.value), tel: telDuzelt(alan.tel.value), otel: sade(alan.otel.value), eposta: alan.eposta.value.replace(/\s/g, ''),
               not: sade(alan.not.value).slice(0, 400), dil: DIL, h: alan.h.value, z: window.vista ? window.vista.id : '' };
+    if (sonFiyat) { t.tutar = sonFiyat.tutar; t.para = sonFiyat.para; t.den = sonFiyat.den; }   // misafirin sitede gördüğü toplam
     if (t.ad.length < 2) return uyar(R.h_ad, alan.ad);
     if (!t.tel) return uyar(R.h_tel, alan.tel);
     if (t.otel.length < 2) return uyar(R.h_otel, alan.otel);
@@ -520,7 +659,7 @@ dene('mini', function () {
     }).then(function (j) {
       if (j.tamam) return bitti(j.no, t);
       birak();
-      var g = GIRDI[j.hata] && alan[GIRDI[j.hata]];
+      var g = j.hata === 'tarih' ? tarihD : (GIRDI[j.hata] && alan[GIRDI[j.hata]]);
       if (g && adim1.contains(g)) { adim2.hidden = true; adim1.hidden = false; }      // tarih / kişi hatası: 1. adıma dön
       uyar(R['h_' + j.hata] || R.h_genel, g || null, (R['h_' + j.hata] && j.hata !== 'sinir' && j.hata !== 'tur') ? null : t);
     }, function () { birak(); uyar(R.h_genel, null, t); });

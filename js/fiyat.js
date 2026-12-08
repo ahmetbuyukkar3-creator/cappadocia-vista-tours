@@ -35,7 +35,10 @@ try {
     return urun;
   }
   function fiyatli(urun) { var n = 0, k; for (k in urun) if (urun.hasOwnProperty(k) && urun[k]) n++; return n; }
-  window.vistaFiyat = { cozumle: cozumle };      // denemeler iki tarafın aynı sonucu verdiğini buradan ölçer
+  // denemeler iki tarafın aynı sonucu verdiğini buradan ölçer. deger: ekrana yazılan rakamlar (8 Ara 2026 gece: rezervasyon
+  // kutusunun fiyat dökümü okur) {hizmet: {n, para, b, den}}; her yazışta 'vista-fiyat' olayı çıkar.
+  window.vistaFiyat = { cozumle: cozumle, deger: {} };
+  function haber() { try { document.dispatchEvent(new CustomEvent('vista-fiyat')); } catch (e) {} }
 
   var yerler = document.querySelectorAll('[data-fiyat]');
   if (!etiket || !yerler.length || !window.fetch || !window.JSON) return;
@@ -47,6 +50,7 @@ try {
 
   function rakam(n) { return n % 1 === 0 ? String(n) : n.toFixed(2).replace('.', tb.ond || '.'); }
   function yaz(el, n, para, h) {
+    window.vistaFiyat.deger[el.getAttribute('data-fiyat')] = { n: n, para: para, simge: SIMGE[para] || para, b: h.b || '', den: !!h.den };
     var ana = document.createElement('span'), b = document.createElement('b'), s;
     var kalip = (h.den && tb.den ? tb.den : '{f}').split('{f}'), birim = tb['b_' + (h.b || '')];
     el.textContent = '';
@@ -68,6 +72,7 @@ try {
       if (gecerli(h.f)) yaz(yerler[k], h.f, A.para, h);
       else if (urun && h.k) { n = urun[h.k]; if (gecerli(n)) yaz(yerler[k], n, A.kaynak_para, h); }
     }
+    haber();
   }
   function bellekten() {
     try {
@@ -90,7 +95,7 @@ try {
         if (imza === sonAyar) uygula(A, urun);
       }, function () {});
   }
-  function sifirla() { for (var k = 0; k < yerler.length; k++) { yerler[k].textContent = ''; yerler[k].setAttribute('hidden', ''); } }
+  function sifirla() { for (var k = 0; k < yerler.length; k++) { yerler[k].textContent = ''; yerler[k].setAttribute('hidden', ''); } window.vistaFiyat.deger = {}; haber(); }
   function basla(A) {
     var kod, uzak = false, imza;
     if (!A || !A.h || typeof A.h !== 'object') return;
