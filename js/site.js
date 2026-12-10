@@ -537,12 +537,17 @@ dene('mini', function () {
     sel.value = eski;
     if (sel.value !== eski) sel.value = '';
   }
+  function ustFiyat() {                    // seçili seçeneğin büyük fiyatı görünür, ötekiler gizli
+    hepsi('#rez [data-sec]').forEach(function (x) { x.classList.toggle('sec-gizli', x.getAttribute('data-sec') !== secKod()); });
+  }
   secler.forEach(function (s) { s.addEventListener('change', function () {
     secler.forEach(function (x) { x.parentNode.classList.toggle('sec', x.checked); });
+    ustFiyat();
     doku(); saatKur();
     dataLayer.push({ event: 'rez_secenek', dil: DIL, tur: secKod() });
   }); });
   secler.forEach(function (x) { x.parentNode.classList.toggle('sec', x.checked); });
+  ustFiyat();
   if (alan.saat) alan.saat.addEventListener('change', function () { alan.saat.removeAttribute('aria-invalid'); });
   saatKur();
 
