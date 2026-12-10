@@ -25,7 +25,7 @@
 <link rel="icon" href="../../img/ikon.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="../../img/tur-balon.webp" imagesrcset="../../img/tur-balon-k.webp 900w, ../../img/tur-balon.webp 1600w" imagesizes="(max-width: 900px) 100vw, 60vw">
 <link rel="stylesheet" href="../../font/montserrat.css">
-<link rel="stylesheet" href="../../css/site.css?s=12082347">
+<link rel="stylesheet" href="../../css/site.css?s=12102040">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TouristTrip", "name": "热气球", "description": "从格雷梅出发的日出热气球飞行，含酒店接送、早餐与飞行证书。日期与名额请通过 WhatsApp 咨询。", "url": "https://cappadociavista.com/zh/hot-air-balloon/", "image": "https://cappadociavista.com/img/tur-balon.webp", "touristType": "Leisure", "provider": {"@type": "TravelAgency", "name": "Cappadocia Vista Tours", "url": "https://cappadociavista.com/zh/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cappadocia Vista Tours", "item": "https://cappadociavista.com/zh/"}, {"@type": "ListItem", "position": 2, "name": "热气球", "item": "https://cappadociavista.com/zh/hot-air-balloon/"}]}]</script>
 <script>document.documentElement.className = 'js';</script>
 </head>
@@ -154,6 +154,7 @@
         <ul class="tp-bilgi"><li data-tb="balon.saat"><span>出发</span><b>05:00</b></li><li data-tb="balon.sure"><span>飞行</span><b>70 分钟</b></li><li data-tb="balon.kisi" hidden><span>人数</span><b></b></li></ul>
         <form class="tp-mini" id="mini" data-ad="热气球" data-kod="balon" novalidate>
           <div class="rz-adim" data-adim="1">
+            <div class="alan rz-tam" role="radiogroup" aria-labelledby="miniS"><span id="miniS">选项</span><div class="rz-secler"><label class="rz-secenek"><input type="radio" name="secenek" value="balon" checked><b>标准飞行</b><span class="rz-sfiyat fy" data-fiyat="balon" hidden></span></label><label class="rz-secenek"><input type="radio" name="secenek" value="ekobalon"><b>经济型飞行</b><span class="rz-sfiyat fy" data-fiyat="ekobalon" hidden></span></label></div></div>
             <div class="alan rz-tam"><span id="miniT">日期</span>
               <button type="button" class="rz-tarih" data-takvim aria-haspopup="dialog" aria-labelledby="miniT miniTY"><i aria-hidden="true"></i><b id="miniTY" data-tarih-yazi>选择日期</b></button>
               <input type="hidden" name="tarih">
@@ -171,7 +172,7 @@
             <div class="rz-ozet rz-tam"><span data-ozet></span><button type="button" class="rz-degis" data-geri>修改</button></div>
             <label class="alan rz-tam"><span>姓名</span><input name="ad" autocomplete="name" maxlength="80" required></label>
             <label class="alan rz-tam"><span>您的 WhatsApp 号码</span><input type="tel" name="tel" autocomplete="tel" inputmode="tel" maxlength="24" placeholder="+86 138 0013 8000" required></label>
-            <label class="alan rz-tam"><span>酒店（用于接送）</span><input name="otel" autocomplete="off" maxlength="120" placeholder="酒店名称、房间号" required></label>
+            <label class="alan rz-tam"><span>酒店（选填）</span><input name="otel" autocomplete="off" maxlength="120" placeholder="酒店名称、房间号 · 没有可留空"></label>
             <label class="alan rz-tam"><span>电子邮箱（选填）</span><input type="email" name="eposta" autocomplete="email" maxlength="120"></label>
             <label class="alan rz-tam"><span>备注（选填）</span><textarea name="not" rows="2" maxlength="400"></textarea></label>
             <label class="rz-tuzak" aria-hidden="true">Website<input name="h" tabindex="-1" autocomplete="off"></label>
@@ -186,7 +187,7 @@
           <p data-tamam></p>
         </div>
         <p class="tp-rez-not">现在无需付款。确认信息和接送时间将通过 WhatsApp 发送给您。</p>
-        <a class="tp-form wa-bag" href="https://wa.me/905315683638?text=%E6%82%A8%E5%A5%BD%EF%BC%8C%E6%88%91%E6%83%B3%E4%BA%86%E8%A7%A3%EF%BC%9A%E7%83%AD%E6%B0%94%E7%90%83%E3%80%82%5BZH%5D" target="_blank" rel="noopener" data-olay="rez-sor">有疑问？WhatsApp 联系我们 <i>&rarr;</i></a>
+        <a class="tp-form wa-bag" href="https://wa.me/905315683638?text=%E6%82%A8%E5%A5%BD%EF%BC%8C%E6%88%91%E6%83%B3%E4%BA%86%E8%A7%A3%EF%BC%9A%E7%83%AD%E6%B0%94%E7%90%83%E3%80%82%5BZH%5D" target="_blank" rel="noopener" data-olay="rez-sor"><span class="tp-wa-ikon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 1.8a8.2 8.2 0 1 1-4.2 15.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 0 1 12 3.8ZM8.5 7.3c-.2 0-.5 0-.7.3-.3.3-1 1-1 2.3s1 2.7 1.2 2.9c.1.2 2 3.2 5 4.3 2.4.9 2.9.7 3.4.7.5-.1 1.7-.7 1.9-1.3.2-.7.2-1.2.2-1.3-.1-.2-.3-.2-.6-.4l-2-.9c-.3-.1-.5-.2-.7.1l-.9 1.1c-.2.2-.3.2-.6.1-.3-.2-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.5-.5.3-.5v-.5L9.1 7.8c-.2-.5-.4-.5-.6-.5Z"/></svg></span>有疑问？WhatsApp 联系我们 <i>&rarr;</i></a>
       </div>
       <div class="tp-neden" data-gir>
         <h2>为什么选择 Cappadocia Vista Tours？</h2>
@@ -239,7 +240,7 @@
       <h2>行程与服务</h2>
       <div class="alt-sutun">
         <div><h3>热气球</h3><ul><li><a href="../hot-air-balloon/">热气球</a></li><li><a href="../soganli-balloon-ride/">索安勒热气球</a></li><li><a href="../balloon-watching-tour/">观赏热气球</a></li></ul></div>
-        <div><h3>一日游</h3><ul><li><a href="../red-tour/">红线一日游</a></li><li><a href="../green-tour/">绿线一日游</a></li><li><a href="../blue-tour/">蓝线一日游</a></li><li><a href="../mix-tour/">红绿混合游</a></li><li><a href="../private-tour/">私人团</a></li></ul></div>
+        <div><h3>一日游</h3><ul><li><a href="../red-tour/">红线一日游</a></li><li><a href="../green-tour/">绿线一日游</a></li><li><a href="../mix-tour/">红绿混合游</a></li><li><a href="../private-tour/">私人团</a></li></ul></div>
         <div><h3>越野与探险</h3><ul><li><a href="../jeep-safari/">吉普越野</a></li><li><a href="../atv-tour/">ATV 之旅</a></li><li><a href="../horseback-riding/">骑马之旅</a></li><li><a href="../camel-riding-tour/">骑骆驼</a></li><li><a href="../classic-car-tour/">老爷车之旅</a></li></ul></div>
         <div><h3>表演与体验</h3><ul><li><a href="../turkish-night/">土耳其之夜</a></li><li><a href="../whirling-dervish-ceremony/">旋转舞仪式</a></li><li><a href="../pottery-workshop/">陶艺工坊</a></li><li><a href="../photo-shoot-tour/">旅拍</a></li><li><a href="../turkish-bath/">土耳其浴</a></li></ul></div>
         <div><h3>套餐行程</h3><ul><li><a href="../1-night-2-days-package/">两天一晚</a></li><li><a href="../3-days-2-nights-package/">三天两晚</a></li><li><a href="../balloon-and-day-tour/">热气球加一日游</a></li><li><a href="../erciyes-ski-tour/">埃尔吉耶斯滑雪</a></li></ul></div>
@@ -259,10 +260,10 @@
   <button class="b-ok b-ileri" id="bIleri" type="button" aria-label="下一张">&rarr;</button>
 </div>
 
-<script id="veri" type="application/json">{"dil": "zh", "wa_no": "905315683638", "etiket": "[ZH]", "tur_wa": "您好，我想了解：{v}。[ZH]", "ayrac": "、", "m_selam": "您好，我是{v}。", "m_adsiz": "您好。", "m_tarih": "日期：{v}", "m_kisi": "人数：{v}", "m_turlar": "感兴趣的项目：{v}", "kat": {"balon": "热气球", "atv": "ATV", "safari": "吉普越野", "at": "骑马", "gece": "土耳其之夜"}, "form_uc": "", "tb": {"dk": "{v} 分钟", "sa": "{v} 小时", "ya": " 或 ", "kisi": "最多 {v} 人", "fiyat": "{s}{v}", "den": "{f}起", "ond": ".", "b_kisi": "每人", "b_arac": "每车", "ad_saat": "时间", "ad_sure": "时长", "ad_kisi": "人数", "ad_fiyat": "价格"}, "rez": {"oz_y1": "1 位成人", "oz_y": "{v} 位成人", "oz_c1": "1 名儿童", "oz_c": "{v} 名儿童", "oz_b1": "1 名婴儿", "oz_b": "{v} 名婴儿", "tarih_sec": "选择日期", "takvim_h": "选择出行日期", "ay_once": "上个月", "ay_sonra": "下个月", "kapat": "关闭", "d_yarim": "半价", "d_ucretsiz": "免费", "d_atv1": "1 辆 ATV", "d_atv": "{v} 辆 ATV", "d_jeep1": "1 辆吉普车", "d_jeep": "{v} 辆吉普车", "d_arac1": "1 辆车", "d_arac": "{v} 辆车", "d_atv_not": "每辆 ATV 最多乘坐 2 人，按车计价。", "d_jeep_not": "每辆吉普车最多 4 人，按车计价。", "d_arac_not": "每辆车最多 4 人，按车计价。", "d_toplam": "合计", "gidiyor": "提交中…", "gonder": "提交预订", "tamam_p": "预订编号 {no}。我们会把接送时间发送到您的 WhatsApp {tel}。", "h_tarih": "请选择日期。", "h_kisi": "请检查人数。", "h_ad": "请填写姓名。", "h_tel": "请填写带国家区号的 WhatsApp 号码（例如 +86 138 0013 8000）。", "h_otel": "请填写酒店名称，以便接送。", "h_eposta": "邮箱地址无效。", "h_tur": "此行程目前请通过 WhatsApp 联系我们。", "h_sinir": "尝试次数过多，请通过 WhatsApp 联系我们。", "h_genel": "提交失败。请重试，或点击下方按钮通过 WhatsApp 发送。", "yedek": "通过 WhatsApp 发送", "wa_ilk": "您好，我想预订：{v}。", "wa_ad": "姓名：{v}", "wa_tel": "电话：{v}", "wa_otel": "酒店：{v}"}}</script>
-<script src="../../js/site.js?s=12082347"></script>
-<script src="../../js/fiyat.js?s=12082347" defer></script>
-<script src="../../js/vista.js?s=12082347" data-uc="https://panel.cappadociavista.com" data-yerel="http://localhost:8798" defer></script>
-<script src="../../js/cerez.js?s=12082347" data-ga="G-72TVFTWES3" data-dil="zh" data-metin="{&quot;zh&quot;: {&quot;ad&quot;: &quot;Cookie 设置&quot;, &quot;metin&quot;: &quot;我们希望使用 Google Analytics Cookie 来了解网站的访问人数。如果您不同意，网站功能完全不受影响。&quot;, &quot;evet&quot;: &quot;同意&quot;, &quot;hayir&quot;: &quot;不同意&quot;, &quot;bag&quot;: &quot;../../zh/privacy/&quot;, &quot;bag_ad&quot;: &quot;隐私&quot;}}" defer></script>
+<script id="veri" type="application/json">{"dil": "zh", "wa_no": "905315683638", "etiket": "[ZH]", "tur_wa": "您好，我想了解：{v}。[ZH]", "ayrac": "、", "m_selam": "您好，我是{v}。", "m_adsiz": "您好。", "m_tarih": "日期：{v}", "m_kisi": "人数：{v}", "m_turlar": "感兴趣的项目：{v}", "kat": {"balon": "热气球", "atv": "ATV", "safari": "吉普越野", "at": "骑马", "gece": "土耳其之夜"}, "form_uc": "", "tb": {"dk": "{v} 分钟", "sa": "{v} 小时", "ya": " 或 ", "kisi": "最多 {v} 人", "fiyat": "{s}{v}", "den": "{f}起", "ond": ".", "ind": "立减{v}%", "b_kisi": "每人", "b_arac": "每车", "ad_saat": "时间", "ad_sure": "时长", "ad_kisi": "人数", "ad_fiyat": "价格"}, "rez": {"oz_y1": "1 位成人", "oz_y": "{v} 位成人", "oz_c1": "1 名儿童", "oz_c": "{v} 名儿童", "oz_b1": "1 名婴儿", "oz_b": "{v} 名婴儿", "tarih_sec": "选择日期", "takvim_h": "选择出行日期", "ay_once": "上个月", "ay_sonra": "下个月", "kapat": "关闭", "d_yarim": "半价", "d_ucretsiz": "免费", "d_atv1": "1 辆 ATV", "d_atv": "{v} 辆 ATV", "d_jeep1": "1 辆吉普车", "d_jeep": "{v} 辆吉普车", "d_arac1": "1 辆车", "d_arac": "{v} 辆车", "d_atv_not": "每辆 ATV 最多乘坐 2 人，按车计价。", "d_jeep_not": "每辆吉普车最多 4 人，按车计价。", "d_arac_not": "每辆车最多 4 人，按车计价。", "d_toplam": "合计", "gidiyor": "提交中…", "gonder": "提交预订", "tamam_p": "预订编号 {no}。我们会把接送时间发送到您的 WhatsApp {tel}。", "h_tarih": "请选择日期。", "h_kisi": "请检查人数。", "h_ad": "请填写姓名。", "h_tel": "请填写带国家区号的 WhatsApp 号码（例如 +86 138 0013 8000）。", "h_otel": "请填写酒店名称，以便接送。", "h_eposta": "邮箱地址无效。", "h_tur": "此行程目前请通过 WhatsApp 联系我们。", "h_sinir": "尝试次数过多，请通过 WhatsApp 联系我们。", "h_genel": "提交失败。请重试，或点击下方按钮通过 WhatsApp 发送。", "yedek": "通过 WhatsApp 发送", "wa_ilk": "您好，我想预订：{v}。", "wa_ad": "姓名：{v}", "wa_tel": "电话：{v}", "wa_otel": "酒店：{v}", "saat_sec": "选择时间", "saat_gb": "日落 · 接送 {s}", "gb_not": "日落团 · 接送约 {s}（日落 {g}）", "saat_once": "请先选择日期", "h_saat": "请选择时间。", "wa_saat": "时间：{v}", "wa_kendi": "不住酒店，我们自行前往"}}</script>
+<script src="../../js/site.js?s=12102040"></script>
+<script src="../../js/fiyat.js?s=12102040" defer></script>
+<script src="../../js/vista.js?s=12102040" data-uc="https://panel.cappadociavista.com" data-yerel="http://localhost:8798" defer></script>
+<script src="../../js/cerez.js?s=12102040" data-ga="G-72TVFTWES3" data-dil="zh" data-metin="{&quot;zh&quot;: {&quot;ad&quot;: &quot;Cookie 设置&quot;, &quot;metin&quot;: &quot;我们希望使用 Google Analytics Cookie 来了解网站的访问人数。如果您不同意，网站功能完全不受影响。&quot;, &quot;evet&quot;: &quot;同意&quot;, &quot;hayir&quot;: &quot;不同意&quot;, &quot;bag&quot;: &quot;../../zh/privacy/&quot;, &quot;bag_ad&quot;: &quot;隐私&quot;}}" defer></script>
 </body>
 </html>

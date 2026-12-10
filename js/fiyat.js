@@ -49,18 +49,29 @@ try {
   var kok = etiket.src.replace(/js\/fiyat\.js.*$/, '');
 
   function rakam(n) { return n % 1 === 0 ? String(n) : n.toFixed(2).replace('.', tb.ond || '.'); }
+  // indirim (8 Ara 2026 gece): h.i = yüzde. Normal fiyat çizili, yanında indirimli fiyat ve kırmızı yüzde. Hesap sunucudaki
+  // vista_fiyat.indirimli() ile AYNI. Çizili rakam her zaman o anki normal fiyattır (uydurma "eski fiyat" yok).
+  function indirimli(n, i) { return i > 0 && i <= 90 ? Math.round(n * (100 - i)) / 100 : n; }
   function yaz(el, n, para, h) {
-    window.vistaFiyat.deger[el.getAttribute('data-fiyat')] = { n: n, para: para, simge: SIMGE[para] || para, b: h.b || '', den: !!h.den };
-    var ana = document.createElement('span'), b = document.createElement('b'), s;
+    var i = h.i > 0 && h.i <= 90 ? h.i : 0, son = indirimli(n, i);
+    window.vistaFiyat.deger[el.getAttribute('data-fiyat')] = { n: son, liste: n, i: i, para: para, simge: SIMGE[para] || para, b: h.b || '', den: !!h.den };
+    var ana = document.createElement('span'), b = document.createElement('b'), s, e, y;
     var kalip = (h.den && tb.den ? tb.den : '{f}').split('{f}'), birim = tb['b_' + (h.b || '')];
     el.textContent = '';
     ana.className = 'f-ana';
-    b.textContent = tb.fiyat.replace('{v}', rakam(n)).replace('{s}', SIMGE[para] || para);
+    b.textContent = tb.fiyat.replace('{v}', rakam(son)).replace('{s}', SIMGE[para] || para);
     if (kalip[0]) ana.appendChild(document.createTextNode(kalip[0]));
+    if (i) {
+      e = document.createElement('s'); e.className = 'f-eski';
+      e.textContent = tb.fiyat.replace('{v}', rakam(n)).replace('{s}', SIMGE[para] || para);
+      ana.appendChild(e); ana.appendChild(document.createTextNode(' '));
+    }
     ana.appendChild(b);
     if (kalip[1]) ana.appendChild(document.createTextNode(kalip[1]));
     el.appendChild(ana);
+    if (i) { y = document.createElement('span'); y.className = 'f-ind'; y.textContent = (tb.ind || '-{v}%').replace('{v}', i); el.appendChild(y); }
     if (birim) { s = document.createElement('small'); s.textContent = birim; el.appendChild(s); }
+    el.classList.toggle('indirimli', !!i);
     el.removeAttribute('hidden');
   }
   function gecerli(n) { return typeof n === 'number' && n > 0 && n <= 100000; }

@@ -426,6 +426,18 @@ function telDuzelt(s) {
   return r.length >= 10 && r.length <= 15 && r.charAt(0) !== '0' ? r : '';
 }
 function sade(s) { return String(s || '').replace(/\s+/g, ' ').replace(/^ | $/g, ''); }
+/* Göreme'de gün batımı, Türkiye saatiyle (UTC+3), gece yarısından dakika. NOAA formülü; sunucudaki ../../vista_is.py → gun_batimi ile AYNI.
+   Hüseyin Bey (10 Ara 2026): "gün batımı turu 2 saat, alışıyla 2 saat 15 dakika fark bırakmamız lazım". */
+function gunBatimi(t) {
+  var g = new Date(Date.UTC(+t.slice(0, 4), +t.slice(5, 7) - 1, +t.slice(8, 10))), bas = Date.UTC(+t.slice(0, 4), 0, 1);
+  var y = 2 * Math.PI / 365 * Math.round((g - bas) / 864e5), c = Math.cos, s = Math.sin, r = Math.PI / 180;
+  var eq = 229.18 * (0.000075 + 0.001868 * c(y) - 0.032077 * s(y) - 0.014615 * c(2 * y) - 0.040849 * s(2 * y));
+  var dek = 0.006918 - 0.399912 * c(y) + 0.070257 * s(y) - 0.006758 * c(2 * y) + 0.000907 * s(2 * y) - 0.002697 * c(3 * y) + 0.00148 * s(3 * y);
+  var en = 38.643 * r, ha = Math.acos(c(90.833 * r) / (c(en) * c(dek)) - Math.tan(en) * Math.tan(dek)) / r;
+  return Math.floor(720 - 4 * (34.829 - ha) - eq + 180);
+}
+function ss(dk) { return iki(Math.floor(dk / 60)) + ':' + iki(dk % 60); }
+function gbAlis(t) { var dk = gunBatimi(t) - 135; return ss(dk - dk % 5); }
 dene('mini', function () {
   var form = el('mini');
   if (!form) return;
@@ -434,6 +446,13 @@ dene('mini', function () {
   var R = V.rez || {}, TB = V.tb || {}, adim1 = form.querySelector('[data-adim="1"]'), adim2 = form.querySelector('[data-adim="2"]');
   var tarihD = form.querySelector('[data-takvim]'), tarihY = form.querySelector('[data-tarih-yazi]'), dokuK = form.querySelector('[data-doku]');
   var hata = form.querySelector('.rz-hata'), dugme = form.querySelector('[data-gonder]'), tamam = el('rezTamam'), gidiyor = false;
+  // 10 Ara 2026 (Hüseyin Bey): seçenek (ekonomik balon, ATV / at 2 saat gün batımı) + saat seçimi (gün içi saat başı ya da gün batımı)
+  var SAATLI = +form.getAttribute('data-saatli') || 0, secler = hepsi('input[name="secenek"]', form);
+  var saatAlan = form.querySelector('[data-saat-alan]'), gbNot = form.querySelector('[data-gbnot]');
+  function secKod() { var s = form.querySelector('input[name="secenek"]:checked'); return s ? s.value : kod; }
+  function secAd() { var s = form.querySelector('input[name="secenek"]:checked'); return s ? sade(s.parentNode.querySelector('b').textContent) : ''; }
+  function gbMu() { return /^(atvgb|atgb)$/.test(secKod()) || (alan.saat && alan.saat.value === 'sunset'); }
+  function saatYazi() { if (!SAATLI) return ''; if (gbMu()) return String(R.saat_gb || '').replace('{s}', alan.tarih.value ? gbAlis(alan.tarih.value) : ''); return alan.saat ? alan.saat.value : ''; }
   function gunEkle(t, n) { var d = new Date(+t.slice(0, 4), +t.slice(5, 7) - 1, +t.slice(8, 10) + n); return d.getFullYear() + '-' + iki(d.getMonth() + 1) + '-' + iki(d.getDate()); }
   // balon şafakta uçar: bugün seçilemez. En uzak tarih sunucudaki sınırla aynı (400 gün, ../../vista_is.py SITE_REZ_GUN).
   var ILK = /^(balon|soganli|balontur)$/.test(kod) ? gunEkle(bugun(), 1) : bugun(), SON = gunEkle(bugun(), 400);
@@ -463,7 +482,7 @@ dene('mini', function () {
     x.textContent = a; z.textContent = b; p.appendChild(x); p.appendChild(z); if (sinif) p.className = sinif; return p;
   }
   function doku() {
-    var f = ((window.vistaFiyat || {}).deger || {})[kod], k = kisiler(), satir = [], top, n, cf, not = '';
+    var f = ((window.vistaFiyat || {}).deger || {})[secKod()], k = kisiler(), satir = [], top, n, cf, not = '';
     sonFiyat = null;
     if (!dokuK) return;
     if (!f || !(f.n > 0)) { dokuK.hidden = true; dokuK.textContent = ''; return; }
@@ -492,6 +511,40 @@ dene('mini', function () {
   }
   document.addEventListener('vista-fiyat', doku);
   doku();
+
+  /* ---- saat (10 Ara 2026): gün içi tur 10:00'dan gün batımından 1,5 saat öncesine kadar saat başı (bugünse geçmiş saatler yok);
+     gün batımı turunda alış gün batımından 2 saat 15 dk önce. ATV / atta gün batımı ayrı seçenek; jeep, deve, klasik arabada listede. */
+  function saatKur() {
+    if (!SAATLI || !alan.saat) return;
+    var sel = alan.saat, t = alan.tarih.value, eski = sel.value, gb, son, ilk, h, o, simdi;
+    if (/^(atvgb|atgb)$/.test(secKod())) {
+      saatAlan.hidden = true;
+      gbNot.hidden = !t;
+      if (t) gbNot.textContent = String(R.gb_not || '').replace('{s}', gbAlis(t)).replace('{g}', ss(gunBatimi(t)));
+      return;
+    }
+    saatAlan.hidden = false; gbNot.hidden = true;
+    sel.textContent = '';
+    o = document.createElement('option'); o.value = ''; o.textContent = t ? R.saat_sec : R.saat_once; sel.appendChild(o);
+    sel.disabled = !t;
+    if (!t) return;
+    gb = gunBatimi(t); son = Math.floor((gb - 90 - (SAATLI - 1) * 60) / 60); ilk = 10;
+    if (t === bugun()) { simdi = new Date(); ilk = Math.max(ilk, simdi.getHours() + 2); }
+    for (h = ilk; h <= son; h++) { o = document.createElement('option'); o.value = iki(h) + ':00'; o.textContent = o.value; sel.appendChild(o); }
+    if (!secler.length) {                                          // tek seçenekli saatli tur: gün batımı listede
+      o = document.createElement('option'); o.value = 'sunset'; o.textContent = String(R.saat_gb || '').replace('{s}', gbAlis(t)); sel.appendChild(o);
+    }
+    sel.value = eski;
+    if (sel.value !== eski) sel.value = '';
+  }
+  secler.forEach(function (s) { s.addEventListener('change', function () {
+    secler.forEach(function (x) { x.parentNode.classList.toggle('sec', x.checked); });
+    doku(); saatKur();
+    dataLayer.push({ event: 'rez_secenek', dil: DIL, tur: secKod() });
+  }); });
+  secler.forEach(function (x) { x.parentNode.classList.toggle('sec', x.checked); });
+  if (alan.saat) alan.saat.addEventListener('change', function () { alan.saat.removeAttribute('aria-invalid'); });
+  saatKur();
 
   /* ---- büyük takvim (8 Ara 2026 gece, Hüseyin Bey: GetYourGuide gibi iki ay yan yana; telefonda alttan açılır, iki ay alt alta).
      "Müsaitliği kontrol et" adımı yok: gün seçilir, kutu kapanır. */
@@ -528,7 +581,9 @@ dene('mini', function () {
   }
   function ayKur(m) {
     var k = document.createElement('div'), h = document.createElement('h3'), g = document.createElement('div'), iz = document.createElement('div');
-    var bos = (m.getDay() + 6) % 7, n = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate(), bg = bugun(), secili = alan.tarih.value, j, d, t;
+    var bos = (m.getDay() + 6) % 7, n = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate(), bg = bugun(), secili = alan.tarih.value, j, d, t, fy;
+    // 10 Ara 2026, Hüseyin Bey: "tarihin altlarında da fiyatlar": seçili seçeneğin (indirimli) fiyatı her günün altında
+    var f = ((window.vistaFiyat || {}).deger || {})[secKod()], fyazi = f && f.n > 0 ? tutar(f.n, f) : '';
     k.className = 'tkv-ay'; g.className = 'tkv-gun'; iz.className = 'tkv-izgara';
     try { h.textContent = m.toLocaleDateString(DIL, { month: 'long', year: 'numeric' }); } catch (e) { h.textContent = isoAy(m); }
     GUNLER.forEach(function (x) { var s = document.createElement('span'); s.textContent = x; g.appendChild(s); });
@@ -536,7 +591,8 @@ dene('mini', function () {
     for (j = 1; j <= n; j++) {
       t = isoAy(m) + '-' + iki(j);
       d = document.createElement('button');
-      d.type = 'button'; d.textContent = j; d.setAttribute('data-g', t); d.setAttribute('aria-label', tarihYaz(t));
+      d.type = 'button'; d.textContent = j; d.setAttribute('data-g', t); d.setAttribute('aria-label', tarihYaz(t) + (fyazi ? ' · ' + fyazi : ''));
+      if (fyazi) { fy = document.createElement('small'); fy.textContent = fyazi; d.appendChild(fy); }
       if (t < ILK || t > SON) d.disabled = true;
       if (t === bg) d.className = 'bugun';
       if (t === secili) { d.className += ' sec'; d.setAttribute('aria-pressed', 'true'); }
@@ -546,7 +602,8 @@ dene('mini', function () {
     return k;
   }
   function ciz() {
-    var aylar = tk.querySelector('.tkv-aylar');
+    var aylar = tk.querySelector('.tkv-aylar'), f = ((window.vistaFiyat || {}).deger || {})[secKod()];
+    tk.classList.toggle('fiyatli', !!(f && f.n > 0));
     aylar.textContent = '';
     aylar.appendChild(ayKur(gorAy));
     aylar.appendChild(ayKur(new Date(gorAy.getFullYear(), gorAy.getMonth() + 1, 1)));
@@ -576,6 +633,7 @@ dene('mini', function () {
     tarihD.classList.add('dolu');
     tarihD.removeAttribute('aria-invalid');
     if (!hata.hidden && !gidiyor) uyar('');
+    saatKur();
     kapat();
   }
   tarihD.addEventListener('click', ac);
@@ -593,8 +651,10 @@ dene('mini', function () {
     if (girdi) { girdi.setAttribute('aria-invalid', 'true'); try { girdi.focus(); } catch (e) {} }
   }
   function yedekMesaj(t) {
-    var s = [koy(R.wa_ilk, turAd), koy(V.m_tarih, gunAyYil(t.tarih)), koy(V.m_kisi, kisiYazi({ y: t.yetiskin, c: t.cocuk, b: t.bebek })),
-             koy(R.wa_ad, t.ad), koy(R.wa_tel, t.tel), koy(R.wa_otel, t.otel)];
+    var s = [koy(R.wa_ilk, turAd + (t.secAd ? ' · ' + t.secAd : '')), koy(V.m_tarih, gunAyYil(t.tarih))];
+    if (t.saatYazi) s.push(koy(R.wa_saat, t.saatYazi));
+    s.push(koy(V.m_kisi, kisiYazi({ y: t.yetiskin, c: t.cocuk, b: t.bebek })), koy(R.wa_ad, t.ad), koy(R.wa_tel, t.tel),
+           t.otel ? koy(R.wa_otel, t.otel) : R.wa_kendi);
     if (t.eposta) s.push(t.eposta);
     if (t.not) s.push(t.not);
     s.push(V.etiket);
@@ -607,9 +667,11 @@ dene('mini', function () {
   });
   function ileri() {
     if (!alan.tarih.value || alan.tarih.value < ILK || alan.tarih.value > SON) return uyar(R.h_tarih, tarihD);
+    if (SAATLI && !gbMu() && !(alan.saat && alan.saat.value)) return uyar(R.h_saat, alan.saat);
     uyar('');
     doku();
-    form.querySelector('[data-ozet]').textContent = tarihYaz(alan.tarih.value) + ' · ' + kisiYazi(kisiler()) + (sonFiyat ? ' · ' + sonFiyat.yazi : '');
+    form.querySelector('[data-ozet]').textContent = [secAd(), tarihYaz(alan.tarih.value), saatYazi(), kisiYazi(kisiler()), sonFiyat ? sonFiyat.yazi : '']
+      .filter(function (x) { return x; }).join(' · ');
     adim1.hidden = true; adim2.hidden = false;
     dataLayer.push({ event: 'rez_basla', dil: DIL, tur: kod });
     try { alan.ad.focus({ preventScroll: true }); } catch (e) {}
@@ -633,7 +695,7 @@ dene('mini', function () {
     dataLayer.push({ event: 'rez_gonder', dil: DIL, tur: kod, kisi: t.yetiskin + t.cocuk + t.bebek });   // kişisel bilgi gitmez
   }
   function birak() { gidiyor = false; dugme.disabled = false; dugme.textContent = R.gonder; }
-  var GIRDI = { tarih: 'tarih', kisi: 'yetiskin', ad: 'ad', tel: 'tel', otel: 'otel', eposta: 'eposta' };
+  var GIRDI = { tarih: 'tarih', kisi: 'yetiskin', ad: 'ad', tel: 'tel', otel: 'otel', eposta: 'eposta', saat: 'saat' };
   form.addEventListener('submit', function (o) {
     o.preventDefault();
     if (gidiyor) return;
@@ -641,11 +703,11 @@ dene('mini', function () {
     var k = kisiler();
     var t = { tur: kod, tarih: alan.tarih.value, yetiskin: k.y, cocuk: k.c, bebek: k.b,
               ad: sade(alan.ad.value), tel: telDuzelt(alan.tel.value), otel: sade(alan.otel.value), eposta: alan.eposta.value.replace(/\s/g, ''),
-              not: sade(alan.not.value).slice(0, 400), dil: DIL, h: alan.h.value, z: window.vista ? window.vista.id : '' };
+              not: sade(alan.not.value).slice(0, 400), dil: DIL, h: alan.h.value, z: window.vista ? window.vista.id : '',
+              secenek: secKod(), saat: SAATLI ? (gbMu() ? 'sunset' : (alan.saat ? alan.saat.value : '')) : '', secAd: secAd(), saatYazi: saatYazi() };
     if (sonFiyat) { t.tutar = sonFiyat.tutar; t.para = sonFiyat.para; t.den = sonFiyat.den; }   // misafirin sitede gördüğü toplam
     if (t.ad.length < 2) return uyar(R.h_ad, alan.ad);
-    if (!t.tel) return uyar(R.h_tel, alan.tel);
-    if (t.otel.length < 2) return uyar(R.h_otel, alan.otel);
+    if (!t.tel) return uyar(R.h_tel, alan.tel);                 // otel isteğe bağlı (10 Ara 2026, Hüseyin Bey): yoksa misafir kendisi gelir
     if (t.eposta && !/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(t.eposta)) return uyar(R.h_eposta, alan.eposta);
     t.telYazi = /^\+/.test(sade(alan.tel.value)) ? sade(alan.tel.value) : '+' + t.tel;   // onayda misafirin kendi yazışı
     t.tel = '+' + t.tel;
@@ -654,7 +716,9 @@ dene('mini', function () {
     if (!uc || !window.fetch) return uyar(R.h_genel, null, t);
     gidiyor = true; dugme.disabled = true; dugme.textContent = R.gidiyor;
     // başlık eklenmez: tarayıcı ön sorgu yapmadan doğrudan gönderir (talep ile aynı yol)
-    fetch(uc, { method: 'POST', credentials: 'omit', body: JSON.stringify(t) }).then(function (r) {
+    var giden = {}, a;
+    for (a in t) if (t.hasOwnProperty(a) && a !== 'secAd' && a !== 'saatYazi' && a !== 'telYazi') giden[a] = t[a];   // yalnız sunucunun alanları
+    fetch(uc, { method: 'POST', credentials: 'omit', body: JSON.stringify(giden) }).then(function (r) {
       return r.json().then(function (j) { return j || {}; }, function () { return {}; });
     }).then(function (j) {
       if (j.tamam) return bitti(j.no, t);
