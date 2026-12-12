@@ -84,6 +84,10 @@ try {
       v.r = yonlendiren(); v.k = kaynak(); v.c = cihaz();
       if (SAYFA) v.sf = SAYFA;
       try { v.tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { v.tz = ''; }
+      // 12 Ara 2026: telefonun dili (ör. en-GB: nereli olduğuna işaret; Türkiye'deki turist bağlandığı yere göre Türkiye görünür)
+      // ve otomasyon tarayıcısı işareti (robot ziyaretleri panelde ayrı sayılır). İkisi de kişisel bilgi değildir.
+      try { v.bd = ((navigator.languages && navigator.languages[0]) || navigator.language || '').slice(0, 35); } catch (e) {}
+      if (navigator.webdriver) v.wd = 1;
       k = /[?&]utm_campaign=([^&#]{1,60})/.exec(location.search);
       if (k) v.ka = k[1];
     }
