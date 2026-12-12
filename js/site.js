@@ -33,13 +33,19 @@ var menuKapa = null;
 dene('ust', function () {
   // tur sayfasında (8 Ara 2026 gece) rezervasyon kutusu ekrandayken de gizlenir: telefonda formun üstüne binmesin
   var bar = el('bar'), yaz = el('yaz'), iletisim = el('iletisim') || el('rez'), bekle = false;
+  // 10 Ara 2026 gece (Hüseyin Bey'in videosu, GetYourGuide): "kaydırdığım zaman orada sabit kalıyor, bizdeki yukarı kayıyor; sabit
+  // bırakırsak çok iyi olur". Masaüstünde kutu yapışık durur (css); telefonda kutu yukarıda kalınca altta fiyat + düğme çubuğu çıkar.
+  var cubuk = el('rzCubuk');
   function bak() {
     bekle = false;
-    var y = window.pageYOffset || kok.scrollTop || 0, r;
+    var y = window.pageYOffset || kok.scrollTop || 0, r, ac;
     if (bar) bar.classList.toggle('kaydi', y > 6);
-    if (yaz && iletisim) {                              // iletişim bölümünde zaten büyük WhatsApp düğmesi var
-      r = iletisim.getBoundingClientRect();
-      yaz.classList.toggle('gizli', r.top < window.innerHeight * 0.7 && r.bottom > 80);
+    if (iletisim) r = iletisim.getBoundingClientRect();
+    if (yaz && r) yaz.classList.toggle('gizli', r.top < window.innerHeight * 0.7 && r.bottom > 80);   // iletişimde zaten büyük WhatsApp düğmesi var
+    if (cubuk && r) {
+      ac = r.bottom < 70;                               // rezervasyon kutusu yukarıda kaldı
+      cubuk.classList.toggle('acik', ac);
+      document.body.classList.toggle('cubuk-acik', ac);
     }
   }
   window.addEventListener('scroll', function () { if (!bekle) { bekle = true; (window.requestAnimationFrame || setTimeout)(bak); } }, { passive: true });
@@ -538,7 +544,7 @@ dene('mini', function () {
     if (sel.value !== eski) sel.value = '';
   }
   function ustFiyat() {                    // seçili seçeneğin büyük fiyatı görünür, ötekiler gizli
-    hepsi('#rez [data-sec]').forEach(function (x) { x.classList.toggle('sec-gizli', x.getAttribute('data-sec') !== secKod()); });
+    hepsi('#rez [data-sec], #rzCubuk [data-sec]').forEach(function (x) { x.classList.toggle('sec-gizli', x.getAttribute('data-sec') !== secKod()); });
   }
   secler.forEach(function (s) { s.addEventListener('change', function () {
     secler.forEach(function (x) { x.parentNode.classList.toggle('sec', x.checked); });
@@ -660,6 +666,8 @@ dene('mini', function () {
     if (t.saatYazi) s.push(koy(R.wa_saat, t.saatYazi));
     s.push(koy(V.m_kisi, kisiYazi({ y: t.yetiskin, c: t.cocuk, b: t.bebek })), koy(R.wa_ad, t.ad), koy(R.wa_tel, t.tel),
            t.otel ? koy(R.wa_otel, t.otel) : R.wa_kendi);
+    if (t.ucus) s.push(koy(R.wa_ucus, t.ucus));
+    if (t.pasaport) s.push(koy(R.wa_pasaport, t.pasaport));
     if (t.eposta) s.push(t.eposta);
     if (t.not) s.push(t.not);
     s.push(V.etiket);
@@ -678,11 +686,13 @@ dene('mini', function () {
     form.querySelector('[data-ozet]').textContent = [secAd(), tarihYaz(alan.tarih.value), saatYazi(), kisiYazi(kisiler()), sonFiyat ? sonFiyat.yazi : '']
       .filter(function (x) { return x; }).join(' · ');
     adim1.hidden = true; adim2.hidden = false;
+    kutuBasa();
     dataLayer.push({ event: 'rez_basla', dil: DIL, tur: kod });
     try { alan.ad.focus({ preventScroll: true }); } catch (e) {}
   }
   form.querySelector('[data-ileri]').addEventListener('click', ileri);
-  form.querySelector('[data-geri]').addEventListener('click', function () { adim2.hidden = true; adim1.hidden = false; uyar(''); });
+  function kutuBasa() { var k = el('rez'); if (k) k.scrollTop = 0; }     // yapışık kutu kendi içinde kaydırılmış olabilir: adım değişince başa
+  form.querySelector('[data-geri]').addEventListener('click', function () { adim2.hidden = true; adim1.hidden = false; kutuBasa(); uyar(''); });
   hepsi('[data-rez-git]').forEach(function (a) { a.addEventListener('click', function (o) {   // "Tur hakkında"nın altındaki düğme
     o.preventDefault();
     var k = el('rez');
@@ -693,6 +703,7 @@ dene('mini', function () {
     dataLayer.push({ event: 'whatsapp_tik', dil: DIL, yer: 'rez-sor-' + kod }); }); });
   function bitti(no, t) {
     form.hidden = true;
+    document.body.classList.add('rez-bitti');                      // alttaki "Rezervasyon yap" çubuğu artık çıkmaz
     tamam.querySelector('[data-tamam]').textContent = String(R.tamam_p || '').replace('{no}', no).replace('{tel}', t.telYazi || t.tel);
     tamam.hidden = false;
     try { tamam.focus({ preventScroll: true }); } catch (e) {}
@@ -700,7 +711,8 @@ dene('mini', function () {
     dataLayer.push({ event: 'rez_gonder', dil: DIL, tur: kod, kisi: t.yetiskin + t.cocuk + t.bebek });   // kişisel bilgi gitmez
   }
   function birak() { gidiyor = false; dugme.disabled = false; dugme.textContent = R.gonder; }
-  var GIRDI = { tarih: 'tarih', kisi: 'yetiskin', ad: 'ad', tel: 'tel', otel: 'otel', eposta: 'eposta', saat: 'saat' };
+  var GIRDI = { tarih: 'tarih', kisi: 'yetiskin', ad: 'ad', tel: 'tel', otel: 'otel', eposta: 'eposta', saat: 'saat',
+                pasaport: 'pasaport', ucus: 'ucus' };
   form.addEventListener('submit', function (o) {
     o.preventDefault();
     if (gidiyor) return;
@@ -711,8 +723,18 @@ dene('mini', function () {
               not: sade(alan.not.value).slice(0, 400), dil: DIL, h: alan.h.value, z: window.vista ? window.vista.id : '',
               secenek: secKod(), saat: SAATLI ? (gbMu() ? 'sunset' : (alan.saat ? alan.saat.value : '')) : '', secAd: secAd(), saatYazi: saatYazi() };
     if (sonFiyat) { t.tutar = sonFiyat.tutar; t.para = sonFiyat.para; t.den = sonFiyat.den; }   // misafirin sitede gördüğü toplam
+    // havalimanı transferi (10 Ara 2026 gece, Hüseyin Bey): "ek olarak pasaport bilgisi bir de uçuş numarası istemesi gerekiyor".
+    // Alanlar yalnız o sayfada vardır; öbür turlarda sunucuya hiç gitmez.
+    if (alan.ucus && alan.pasaport) {
+      t.ucus = sade(alan.ucus.value).replace(/\s+/g, '').toUpperCase().slice(0, 12);
+      t.pasaport = sade(alan.pasaport.value).slice(0, 200);
+    }
     if (t.ad.length < 2) return uyar(R.h_ad, alan.ad);
     if (!t.tel) return uyar(R.h_tel, alan.tel);                 // otel isteğe bağlı (10 Ara 2026, Hüseyin Bey): yoksa misafir kendisi gelir
+    if (alan.ucus && alan.pasaport) {
+      if (!/^(?=.*\d)[A-Z0-9-]{3,10}$/.test(t.ucus)) return uyar(R.h_ucus, alan.ucus);
+      if (t.pasaport.length < 5) return uyar(R.h_pasaport, alan.pasaport);
+    }
     if (t.eposta && !/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(t.eposta)) return uyar(R.h_eposta, alan.eposta);
     t.telYazi = /^\+/.test(sade(alan.tel.value)) ? sade(alan.tel.value) : '+' + t.tel;   // onayda misafirin kendi yazışı
     t.tel = '+' + t.tel;
