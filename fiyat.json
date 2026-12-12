@@ -2,7 +2,7 @@
  "kaynak": "https://travel-cappadocia.com/llms-full.txt",
  "kaynak_para": "EUR",
  "para": "EUR",
- "guncel": 1796924374,
+ "guncel": 1797088193,
  "h": {
   "balon": {
    "f": 58,
@@ -21,39 +21,52 @@
    "b": "kisi"
   },
   "kirmizi": {
-   "f": 38,
+   "f": 40,
    "b": "kisi"
   },
   "yesil": {
-   "f": 48,
+   "f": 46,
    "b": "kisi"
   },
   "karma": {
-   "f": 48,
+   "f": 44,
    "b": "kisi"
+  },
+  "ozel": {
+   "f": 170,
+   "den": 1,
+   "b": "arac"
   },
   "safari": {
    "f": 77,
    "b": "arac"
   },
   "atv": {
-   "f": 29,
-   "b": "arac"
+   "f": 15,
+   "b": "kisi"
+  },
+  "atvgb": {
+   "f": 26,
+   "b": "kisi"
   },
   "at": {
-   "f": 29,
+   "f": 18,
+   "b": "kisi"
+  },
+  "atgb": {
+   "f": 28,
    "b": "kisi"
   },
   "deve": {
-   "f": 38,
+   "f": 71,
    "b": "kisi"
   },
   "klasik": {
-   "f": 67,
+   "f": 80,
    "b": "arac"
   },
   "gece": {
-   "f": 43,
+   "f": 66,
    "b": "kisi"
   },
   "sema": {
@@ -65,11 +78,15 @@
    "b": "kisi"
   },
   "fotograf": {
-   "f": 173,
+   "f": 172,
    "b": "kisi"
   },
   "hamam": {
-   "f": 53,
+   "f": 58,
+   "b": "kisi"
+  },
+  "hamam90": {
+   "f": 105,
    "b": "kisi"
   },
   "paket2": {
@@ -78,6 +95,22 @@
   },
   "paket3": {
    "f": 475,
+   "b": "kisi"
+  },
+  "kayak": {
+   "f": 37,
+   "b": "kisi"
+  },
+  "kayakgumus": {
+   "f": 58,
+   "b": "kisi"
+  },
+  "kayakaltin": {
+   "f": 84,
+   "b": "kisi"
+  },
+  "kayakelmas": {
+   "f": 109,
    "b": "kisi"
   },
   "havalimani": {

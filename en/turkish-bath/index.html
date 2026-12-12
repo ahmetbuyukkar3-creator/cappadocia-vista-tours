@@ -25,7 +25,7 @@
 <link rel="icon" href="../../img/ikon.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="../../img/tur-hamam.webp" imagesrcset="../../img/tur-hamam-k.webp 900w, ../../img/tur-hamam.webp 1600w" imagesizes="(max-width: 900px) 100vw, 60vw">
 <link rel="stylesheet" href="../../font/montserrat.css">
-<link rel="stylesheet" href="../../css/site.css?s=12121702">
+<link rel="stylesheet" href="../../css/site.css?s=12121810">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TouristTrip", "name": "Turkish Bath", "description": "A traditional Turkish bath in Göreme: scrub, foam massage and oil massage. Hotel transfer within Göreme included. Message us on WhatsApp.", "url": "https://cappadociavista.com/en/turkish-bath/", "image": "https://cappadociavista.com/img/tur-hamam.webp", "touristType": "Leisure", "provider": {"@type": "TravelAgency", "name": "Cappadocia Vista Tours", "url": "https://cappadociavista.com/en/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cappadocia Vista Tours", "item": "https://cappadociavista.com/en/"}, {"@type": "ListItem", "position": 2, "name": "Turkish Bath", "item": "https://cappadociavista.com/en/turkish-bath/"}]}]</script>
 <script>document.documentElement.className = 'js';</script>
 </head>
@@ -109,6 +109,7 @@
       <section class="tp-kutu" data-gir>
         <h2>Good to know</h2>
         <ul class="tp-not">
+          <li>There are two options, 1 hour and 90 minutes; prices are in the booking box.</li>
           <li>Hotel transfers are only valid within Göreme. If you stay outside Göreme, ask us about the transfer.</li>
           <li>The hamam is an immaculate, elegant underground space.</li>
         </ul>
@@ -138,10 +139,11 @@
     <aside class="tp-sag">
       <div class="tp-kutu tp-rez" id="rez">
         <h2>Book this tour</h2>
-        <div class="tp-fiyat fy" data-fiyat="hamam" hidden></div>
+        <div class="tp-fiyat fy" data-fiyat="hamam" data-sec="hamam" hidden></div><div class="tp-fiyat fy sec-gizli" data-fiyat="hamam90" data-sec="hamam90" hidden></div>
         <ul class="tp-bilgi"></ul>
         <form class="tp-mini" id="mini" data-ad="Turkish Bath" data-kod="hamam" novalidate>
           <div class="rz-adim" data-adim="1">
+            <div class="alan rz-tam" role="radiogroup" aria-labelledby="miniS"><span id="miniS">Option</span><div class="rz-secler"><label class="rz-secenek"><input type="radio" name="secenek" value="hamam" checked><b>1 hour</b><span class="rz-sfiyat fy" data-fiyat="hamam" hidden></span></label><label class="rz-secenek"><input type="radio" name="secenek" value="hamam90"><b>90 minutes</b><span class="rz-sfiyat fy" data-fiyat="hamam90" hidden></span></label></div></div>
             <div class="alan rz-tam"><span id="miniT">Date</span>
               <button type="button" class="rz-tarih" data-takvim aria-haspopup="dialog" aria-labelledby="miniT miniTY"><i aria-hidden="true"></i><b id="miniTY" data-tarih-yazi>Select a date</b></button>
               <input type="hidden" name="tarih">
@@ -231,7 +233,7 @@
 </footer>
 
 <div class="rz-cubuk" id="rzCubuk" aria-hidden="true">
-  <div class="rzc-fiyat"><div class="tp-fiyat fy" data-fiyat="hamam" hidden></div></div>
+  <div class="rzc-fiyat"><div class="tp-fiyat fy" data-fiyat="hamam" data-sec="hamam" hidden></div><div class="tp-fiyat fy sec-gizli" data-fiyat="hamam90" data-sec="hamam90" hidden></div></div>
   <a class="dugme rz-dugme" href="#rez" data-rez-git tabindex="-1">Book now <i>&rarr;</i></a>
 </div>
 <a class="yaz wa" id="yaz" data-olay="sabit" href="https://wa.me/905315683638?text=Hello%2C%20I%20would%20like%20information%20about%3A%20Turkish%20Bath.%20%5BEN%5D" target="_blank" rel="noopener" aria-label="Message us on WhatsApp"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 1.8a8.2 8.2 0 1 1-4.2 15.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 0 1 12 3.8ZM8.5 7.3c-.2 0-.5 0-.7.3-.3.3-1 1-1 2.3s1 2.7 1.2 2.9c.1.2 2 3.2 5 4.3 2.4.9 2.9.7 3.4.7.5-.1 1.7-.7 1.9-1.3.2-.7.2-1.2.2-1.3-.1-.2-.3-.2-.6-.4l-2-.9c-.3-.1-.5-.2-.7.1l-.9 1.1c-.2.2-.3.2-.6.1-.3-.2-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.5-.5.3-.5v-.5L9.1 7.8c-.2-.5-.4-.5-.6-.5Z"/></svg><span>Message us on WhatsApp</span></a>
@@ -244,9 +246,9 @@
 </div>
 
 <script id="veri" type="application/json">{"dil": "en", "wa_no": "905315683638", "etiket": "[EN]", "tur_wa": "Hello, I would like information about: {v}. [EN]", "ayrac": ", ", "m_selam": "Hello, I am {v}.", "m_adsiz": "Hello.", "m_tarih": "Date: {v}", "m_kisi": "People: {v}", "m_turlar": "Tours of interest: {v}", "kat": {"balon": "Balloon", "atv": "ATV", "safari": "Jeep Safari", "at": "Horseback", "gece": "Turkish Night"}, "form_uc": "", "tb": {"dk": "{v} min", "sa": "{v} hours", "ya": " or ", "kisi": "Up to {v} people", "fiyat": "{s}{v}", "den": "from {f}", "ond": ".", "ind": "-{v}%", "b_kisi": "per person", "b_arac": "per vehicle", "ad_saat": "Time", "ad_sure": "Duration", "ad_kisi": "Group", "ad_fiyat": "Price"}, "rez": {"oz_y1": "1 adult", "oz_y": "{v} adults", "oz_c1": "1 child", "oz_c": "{v} children", "oz_b1": "1 infant", "oz_b": "{v} infants", "tarih_sec": "Select a date", "takvim_h": "Choose your date", "ay_once": "Previous month", "ay_sonra": "Next month", "kapat": "Close", "d_yarim": "half price", "d_ucretsiz": "Free", "d_atv1": "1 ATV", "d_atv": "{v} ATVs", "d_jeep1": "1 jeep", "d_jeep": "{v} jeeps", "d_arac1": "1 car", "d_arac": "{v} cars", "d_atv_not": "Up to 2 people ride one ATV; the price is per ATV.", "d_jeep_not": "Up to 4 people per jeep; the price is per vehicle.", "d_arac_not": "Up to 4 people per car; the price is per vehicle.", "d_toplam": "Total", "gidiyor": "Sending…", "gonder": "Send booking", "tamam_p": "Booking no. {no}. We will send your pick-up time to your WhatsApp {tel}.", "h_tarih": "Please choose a date.", "h_kisi": "Please check the number of people.", "h_ad": "Please enter your full name.", "h_tel": "Enter your WhatsApp number with the country code (e.g. +44 7700 900123).", "h_otel": "Enter your hotel name for the pick-up.", "h_eposta": "This email address is not valid.", "h_tur": "For this tour, please message us on WhatsApp for now.", "h_sinir": "Too many attempts. Please message us on WhatsApp.", "h_genel": "Could not send. Try again or send it on WhatsApp with the button below.", "yedek": "Send on WhatsApp", "wa_ilk": "Hello, I would like to book: {v}.", "wa_ad": "Name: {v}", "wa_tel": "Phone: {v}", "wa_otel": "Hotel: {v}", "saat_sec": "Choose a time", "saat_gb": "Sunset · pick-up {s}", "gb_not": "Sunset tour · pick-up at about {s} (sunset {g})", "saat_once": "Choose a date first", "h_saat": "Please choose a time.", "wa_saat": "Time: {v}", "wa_kendi": "No hotel, we will come ourselves", "h_pasaport": "Please enter your passport number.", "h_ucus": "Please enter your flight number (e.g. TK2008).", "wa_pasaport": "Passport: {v}", "wa_ucus": "Flight: {v}"}}</script>
-<script src="../../js/site.js?s=12121702"></script>
-<script src="../../js/fiyat.js?s=12121702" defer></script>
-<script src="../../js/vista.js?s=12121702" data-uc="https://panel.cappadociavista.com" data-yerel="http://localhost:8798" defer></script>
-<script src="../../js/cerez.js?s=12121702" data-ga="G-72TVFTWES3" data-dil="en" data-metin="{&quot;en&quot;: {&quot;ad&quot;: &quot;Cookie choice&quot;, &quot;metin&quot;: &quot;We would like to use Google Analytics cookies to see how many people visit this site. If you say no, the site works exactly the same.&quot;, &quot;evet&quot;: &quot;Allow&quot;, &quot;hayir&quot;: &quot;No thanks&quot;, &quot;bag&quot;: &quot;../../en/privacy/&quot;, &quot;bag_ad&quot;: &quot;Privacy&quot;}}" defer></script>
+<script src="../../js/site.js?s=12121810"></script>
+<script src="../../js/fiyat.js?s=12121810" defer></script>
+<script src="../../js/vista.js?s=12121810" data-uc="https://panel.cappadociavista.com" data-yerel="http://localhost:8798" defer></script>
+<script src="../../js/cerez.js?s=12121810" data-ga="G-72TVFTWES3" data-dil="en" data-metin="{&quot;en&quot;: {&quot;ad&quot;: &quot;Cookie choice&quot;, &quot;metin&quot;: &quot;We would like to use Google Analytics cookies to see how many people visit this site. If you say no, the site works exactly the same.&quot;, &quot;evet&quot;: &quot;Allow&quot;, &quot;hayir&quot;: &quot;No thanks&quot;, &quot;bag&quot;: &quot;../../en/privacy/&quot;, &quot;bag_ad&quot;: &quot;Privacy&quot;}}" defer></script>
 </body>
 </html>
