@@ -667,7 +667,7 @@ dene('mini', function () {
     s.push(koy(V.m_kisi, kisiYazi({ y: t.yetiskin, c: t.cocuk, b: t.bebek })), koy(R.wa_ad, t.ad), koy(R.wa_tel, t.tel),
            t.otel ? koy(R.wa_otel, t.otel) : R.wa_kendi);
     if (t.ucus) s.push(koy(R.wa_ucus, t.ucus));
-    if (t.pasaport) s.push(koy(R.wa_pasaport, t.pasaport));
+    // Pasaport bilgisi yalnızca VISTA paneline gönderilir; WhatsApp bağlantısına eklenmez.
     if (t.eposta) s.push(t.eposta);
     if (t.not) s.push(t.not);
     s.push(V.etiket);
