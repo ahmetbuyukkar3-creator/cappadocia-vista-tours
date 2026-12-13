@@ -19,7 +19,7 @@
 try {
   var etiket = document.currentScript;
   var SIMGE = { EUR: '€', USD: '$', TRY: '₺' };
-  var OMUR = 10 * 60 * 1000, EN_AZ_URUN = 10, BELLEK = 'vista-fiyat-1';
+  var OMUR = 10 * 60 * 1000, EN_AZ_URUN = 10, BELLEK = 'vista-fiyat-2';
 
   // Kardeş sitenin ürün listesi → { t26: 49, t27: 75, t60: null, ... }. Fiyat yalnız "49 €" ya da "12.5 €" biçimindeyse alınır.
   function cozumle(metin) {
@@ -85,33 +85,35 @@ try {
     }
     haber();
   }
-  function bellekten() {
+  function bellekten(kaynak) {
     try {
       var d = JSON.parse(sessionStorage.getItem(BELLEK));
-      if (d && d.u && Date.now() - d.t >= 0 && Date.now() - d.t < OMUR) return d.u;
+      if (d && d.k === kaynak && d.u && Date.now() - d.t >= 0 && Date.now() - d.t < OMUR) return d.u;
     } catch (e) {}
     return null;
   }
   var sonAyar = '';      // ekrana yazılan ayarın imzası: aynı ayar ikinci kez yazılmaz, eskiyen ayarın geç gelen listesi yazılmaz
   function liste(A, imza) {
-    var u = bellekten();
+    var kaynak = A.kaynak || '', u;
+    if (!/^https:\/\//.test(kaynak)) return;
+    u = bellekten(kaynak);
     if (u) return uygula(A, u);
-    if (!/^https:\/\//.test(A.kaynak || '')) return;
-    fetch(A.kaynak, { credentials: 'omit', cache: 'no-store' })
+    fetch(kaynak, { credentials: 'omit', cache: 'no-store' })
       .then(function (r) { return r.ok ? r.text() : ''; })
       .then(function (metin) {
+        if (imza !== sonAyar) return;
         var urun = cozumle(metin);
         if (fiyatli(urun) < EN_AZ_URUN) return;             // liste beklenen biçimde değil: fiyat gösterilmez
-        try { sessionStorage.setItem(BELLEK, JSON.stringify({ t: Date.now(), u: urun })); } catch (e) {}
-        if (imza === sonAyar) uygula(A, urun);
+        try { sessionStorage.setItem(BELLEK, JSON.stringify({ k: kaynak, t: Date.now(), u: urun })); } catch (e) {}
+        uygula(A, urun);
       }, function () {});
   }
-  function sifirla() { for (var k = 0; k < yerler.length; k++) { yerler[k].textContent = ''; yerler[k].setAttribute('hidden', ''); } window.vistaFiyat.deger = {}; haber(); }
+  function sifirla() { for (var k = 0; k < yerler.length; k++) { yerler[k].textContent = ''; yerler[k].setAttribute('hidden', ''); } window.vistaFiyat.deger = {}; }
   function basla(A) {
     var kod, uzak = false, imza;
     if (!A || !A.h || typeof A.h !== 'object') return;
     try {
-      imza = JSON.stringify([A.para, A.kaynak, A.h]);
+      imza = JSON.stringify([A.para, A.kaynak_para, A.kaynak, A.h]);
       if (imza === sonAyar) return;
       if (sonAyar) sifirla();                               // ayar değişti (panel sonradan cevap verdi): önce eski rakamlar silinir
       sonAyar = imza;
@@ -134,13 +136,18 @@ try {
     } catch (e) { return ''; }
   }
 
-  var dosya = oku(kok + 'fiyat.json', 'no-cache'), panel = panelAdres(), karar = false, sure;
-  if (!panel) { dosya.then(basla); return; }
-  sure = setTimeout(function () { if (!karar) { karar = true; dosya.then(basla); } }, 2500);
+  var dosya = oku(kok + 'fiyat.json', 'no-cache'), panel = panelAdres(), panelOnayli = false, yedekBasladi = false, sure;
+  function yedekBaslat() {
+    if (panelOnayli || yedekBasladi) return;
+    yedekBasladi = true;
+    dosya.then(function (A) { if (!panelOnayli) basla(A); });
+  }
+  if (!panel) { yedekBaslat(); return; }
+  sure = setTimeout(yedekBaslat, 2500);
   oku(panel + '/api/vista/fiyat/site', 'no-store').then(function (A) {
     clearTimeout(sure);
-    if (A && A.h && typeof A.h === 'object') { karar = true; basla(A); }
-    else if (!karar) { karar = true; dosya.then(basla); }
+    if (A && A.h && typeof A.h === 'object' && !Array.isArray(A.h)) { panelOnayli = true; basla(A); }
+    else yedekBaslat();
   });
 } catch (e) {}
 })();
