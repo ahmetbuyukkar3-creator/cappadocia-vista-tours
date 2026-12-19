@@ -455,6 +455,9 @@ dene('mini', function () {
   // 10 Ara 2026 (Hüseyin Bey): seçenek (ekonomik balon, ATV / at 2 saat gün batımı) + saat seçimi (gün içi saat başı ya da gün batımı)
   var SAATLI = +form.getAttribute('data-saatli') || 0, secler = hepsi('input[name="secenek"]', form);
   var saatAlan = form.querySelector('[data-saat-alan]'), gbNot = form.querySelector('[data-gbnot]');
+  // 19 Ara 2026 (Hüseyin Bey): "Formda balon fiyatını sor akışı olsun, günlük canlı fiyat neyse o verilsin". Balonda fiyat tahmini:
+  // dökümün altında not, takvimde günlerin altında sabit fiyat yok, düğme "güncel fiyatı sor"; günün fiyatını VISTA WhatsApp'tan yazar.
+  var BALON = form.getAttribute('data-balon') === '1';
   function secKod() { var s = form.querySelector('input[name="secenek"]:checked'); return s ? s.value : kod; }
   function secAd() { var s = form.querySelector('input[name="secenek"]:checked'); return s ? sade(s.parentNode.querySelector('b').textContent) : ''; }
   function gbMu() { return /^(atvgb|atgb)$/.test(secKod()) || (alan.saat && alan.saat.value === 'sunset'); }
@@ -524,11 +527,20 @@ dene('mini', function () {
     var p = document.createElement('p'), x = document.createElement('span'), z = document.createElement('span');
     x.textContent = a; z.textContent = b; p.appendChild(x); p.appendChild(z); if (sinif) p.className = sinif; return p;
   }
+  function balonNot() {
+    if (!R.balon_not) return;
+    var s = document.createElement('small'); s.className = 'balon-not'; s.textContent = R.balon_not; dokuK.appendChild(s);
+  }
   function doku() {
     var f = ((window.vistaFiyat || {}).deger || {})[secKod()], k = kisiler(), satir = [], top, n, cf, not = '';
     sonFiyat = null;
     if (!dokuK) return;
-    if (!f || !(f.n > 0)) { dokuK.hidden = true; dokuK.textContent = ''; return; }
+    if (!f || !(f.n > 0)) {                                   // fiyatı yok (Balon + Tur): balonda yalnız not görünür
+      dokuK.textContent = '';
+      if (BALON) balonNot();
+      dokuK.hidden = !dokuK.firstChild;
+      return;
+    }
     if (f.b === 'arac' && ARAC && KAP) {
       n = Math.ceil((k.y + k.c) / KAP);
       top = n * f.n;
@@ -549,6 +561,7 @@ dene('mini', function () {
     satir.forEach(function (s) { dokuK.appendChild(satirP(s[0], s[1])); });
     dokuK.appendChild(satirP(R.d_toplam, topYazi, 'top'));
     if (not) { var s = document.createElement('small'); s.textContent = not; dokuK.appendChild(s); }
+    if (BALON) balonNot();
     dokuK.hidden = false;
     sonFiyat = { tutar: Math.round(top * 100) / 100, para: f.para, den: f.den ? 1 : 0, yazi: topYazi };
   }
@@ -631,7 +644,7 @@ dene('mini', function () {
     var k = document.createElement('div'), h = document.createElement('h3'), g = document.createElement('div'), iz = document.createElement('div');
     var bos = (m.getDay() + 6) % 7, n = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate(), bg = istanbulAn().gun, secili = alan.tarih.value, j, d, t, fy;
     // 10 Ara 2026, Hüseyin Bey: "tarihin altlarında da fiyatlar": seçili seçeneğin (indirimli) fiyatı her günün altında
-    var f = ((window.vistaFiyat || {}).deger || {})[secKod()], fyazi = f && f.n > 0 ? tutar(f.n, f) : '';
+    var f = ((window.vistaFiyat || {}).deger || {})[secKod()], fyazi = f && f.n > 0 && !BALON ? tutar(f.n, f) : '';   // balonda fiyat güne göre değişir
     k.className = 'tkv-ay'; g.className = 'tkv-gun'; iz.className = 'tkv-izgara';
     try { h.textContent = m.toLocaleDateString(DIL, { month: 'long', year: 'numeric' }); } catch (e) { h.textContent = isoAy(m); }
     GUNLER.forEach(function (x) { var s = document.createElement('span'); s.textContent = x; g.appendChild(s); });
@@ -651,7 +664,7 @@ dene('mini', function () {
   }
   function ciz() {
     var aylar = tk.querySelector('.tkv-aylar'), f = ((window.vistaFiyat || {}).deger || {})[secKod()];
-    tk.classList.toggle('fiyatli', !!(f && f.n > 0));
+    tk.classList.toggle('fiyatli', !!(f && f.n > 0) && !BALON);
     aylar.textContent = '';
     aylar.appendChild(ayKur(gorAy));
     aylar.appendChild(ayKur(new Date(gorAy.getFullYear(), gorAy.getMonth() + 1, 1)));
@@ -750,13 +763,13 @@ dene('mini', function () {
   function bitti(no, t) {
     form.hidden = true;
     document.body.classList.add('rez-bitti');                      // alttaki "Rezervasyon yap" çubuğu artık çıkmaz
-    tamam.querySelector('[data-tamam]').textContent = String(R.tamam_p || '').replace('{no}', no).replace('{tel}', t.telYazi || t.tel);
+    tamam.querySelector('[data-tamam]').textContent = String((BALON && R.tamam_balon) || R.tamam_p || '').replace('{no}', no).replace('{tel}', t.telYazi || t.tel);
     tamam.hidden = false;
     try { tamam.focus({ preventScroll: true }); } catch (e) {}
     tamam.scrollIntoView({ behavior: az ? 'auto' : 'smooth', block: 'nearest' });
     dataLayer.push({ event: 'rez_gonder', dil: DIL, tur: kod, kisi: t.yetiskin + t.cocuk + t.bebek });   // kişisel bilgi gitmez
   }
-  function birak() { gidiyor = false; dugme.disabled = false; dugme.textContent = R.gonder; }
+  function birak() { gidiyor = false; dugme.disabled = false; dugme.textContent = (BALON && R.gonder_balon) || R.gonder; }
   var GIRDI = { tarih: 'tarih', kisi: 'yetiskin', ad: 'ad', tel: 'tel', otel: 'otel', eposta: 'eposta', saat: 'saat',
                 pasaport: 'pasaport', ucus: 'ucus' };
   form.addEventListener('submit', function (o) {
